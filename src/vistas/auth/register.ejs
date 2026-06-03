@@ -1,0 +1,649 @@
+<% var titulo = 'Crear Cuenta'; %>
+
+<h2>Crear <span>Cuenta</span></h2>
+
+<!-- MENSAJES -->
+<% if (locals.mensaje) { %>
+  <p class="<%= mensaje.type === 'success' ? 'success' : 'error' %>">
+    <%= mensaje.text %>
+  </p>
+<% } %>
+
+<div class="form-producto" style="max-width: 420px; margin:auto;">
+
+  <form action="/auth/register" method="POST" id="formRegistro">
+
+    <input 
+      type="text" 
+      name="username" 
+      id="username" 
+      placeholder="Nombre de usuario (opcional)"
+    >
+
+    <input 
+      type="text" 
+      name="nombre" 
+      id="nombre" 
+      placeholder="Nombre completo"
+      required
+    >
+
+    <input 
+      type="email" 
+      name="email" 
+      id="email"
+      placeholder="Correo electrónico"
+      required
+    >
+
+    <input 
+      type="number" 
+      name="edad" 
+      id="edad" 
+      placeholder="Edad"
+      min="4"
+      max="120"
+      required
+    >
+
+    <input 
+      type="password" 
+      name="password" 
+      id="password"
+      placeholder="Contraseña"
+      required
+    >
+
+    <input 
+      type="password" 
+      name="confirmPassword" 
+      id="password2"
+      placeholder="Confirmar contraseña"
+      required
+    >
+
+    <!-- SEGURIDAD BIOMÉTRICA PREMIUM -->
+    <div class="biometric-section-premium">
+      <div class="bio-section-header">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Seguridad biométrica</span>
+        <span class="bio-optional">Opcional</span>
+      </div>
+      <p class="bio-desc">Agrega reconocimiento facial o de voz para acceder más rápido a tu cuenta.</p>
+
+      <div class="bio-cards-grid">
+        <!-- FACIAL -->
+        <div class="bio-premium-card">
+          <div class="bio-premium-head">
+            <div class="bio-premium-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="bio-premium-info">
+              <span class="bio-premium-title">Reconocimiento Facial</span>
+              <span class="bio-premium-badge" id="faceStatusRegBadge">⚠️ No registrado</span>
+            </div>
+          </div>
+          <div class="bio-premium-body">
+            <div class="bio-cam-wrap">
+              <video id="videoReg" autoplay muted playsinline></video>
+              <canvas id="overlayReg"></canvas>
+              <canvas id="canvasReg" style="display:none;"></canvas>
+              <div id="previewReg" class="bio-preview-state">Sin rostro</div>
+            </div>
+            <div class="bio-premium-actions">
+              <button type="button" id="btnActivarReg" class="bio-btn">📷 Activar cámara</button>
+              <button type="button" id="btnCapturarReg" class="bio-btn" style="display:none;">✓ Capturar</button>
+              <button type="button" id="btnLimpiarReg" class="bio-btn bio-btn-sec" style="display:none;">✕ Quitar</button>
+            </div>
+            <p id="faceStatusReg" class="bio-premium-status"></p>
+          </div>
+          <input type="hidden" name="fotoPerfil" id="fotoPerfil" value="">
+          <input type="hidden" name="faceDescriptor" id="faceDescriptor" value="">
+        </div>
+
+        <!-- VOZ -->
+        <div class="bio-premium-card">
+          <div class="bio-premium-head">
+            <div class="bio-premium-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </div>
+            <div class="bio-premium-info">
+              <span class="bio-premium-title">Reconocimiento de Voz</span>
+              <span class="bio-premium-badge" id="voiceStatusRegBadge">⚠️ No registrado</span>
+            </div>
+          </div>
+          <div class="bio-premium-body">
+            <div class="voice-phrase-input-group">
+              <label class="voice-phrase-label">Tu frase personal (mín. 15 caracteres)</label>
+              <input type="text" id="registerVozPhrase" class="voice-phrase-input" placeholder="Ej: Mi voz autoriza el acceso a BazarZaZ" minlength="15" value="">
+              <span class="voice-phrase-count" id="registerPhraseCount">0 caracteres</span>
+            </div>
+            <div class="voice-progress" id="voiceProgress">
+              <span class="vp-step" data-step="1">1</span>
+              <span class="vp-step" data-step="2">2</span>
+              <span class="vp-step" data-step="3">3</span>
+            </div>
+            <div id="voiceVisualizer" class="bio-preview-state bio-voice-state">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.4;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span id="voiceVisualizerText">Sin grabaciones</span>
+            </div>
+            <canvas id="waveformCanvas" class="bio-waveform"></canvas>
+            <div class="bio-premium-actions">
+              <button type="button" id="btnGrabarVoz" class="bio-btn">🎤 Grabar (1/3)</button>
+              <button type="button" id="btnDetenerVoz" class="bio-btn" style="display:none;">⏹ Detener</button>
+              <button type="button" id="btnLimpiarVoz" class="bio-btn bio-btn-sec" style="display:none;">✕ Reiniciar</button>
+            </div>
+            <p id="voiceStatus" class="bio-premium-status">Graba la frase 3 veces</p>
+          </div>
+          <input type="hidden" name="voiceDescriptors" id="voiceDescriptors" value="">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" type="submit">
+      Registrarse
+    </button>
+
+  </form>
+
+  <div class="link">
+    <a href="/auth/login">
+      ¿Ya tienes cuenta? Inicia sesión
+    </a>
+  </div>
+
+</div>
+
+<!-- 🔥 VALIDACIONES + FACIAL -->
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script>
+
+const form = document.getElementById("formRegistro");
+const nombre = document.getElementById("nombre");
+const edad = document.getElementById("edad");
+const password = document.getElementById("password");
+const password2 = document.getElementById("password2");
+
+// ─── FACIAL CAPTURE (real-time) ───
+let mediaStreamReg = null;
+let capturedImageReg = null;
+let detectionInterval = null;
+let currentDescriptor = null;
+
+const videoReg = document.getElementById("videoReg");
+const overlayReg = document.getElementById("overlayReg");
+const canvasReg = document.getElementById("canvasReg");
+const previewReg = document.getElementById("previewReg");
+const btnActivarReg = document.getElementById("btnActivarReg");
+const btnCapturarReg = document.getElementById("btnCapturarReg");
+const btnLimpiarReg = document.getElementById("btnLimpiarReg");
+const fotoPerfilInput = document.getElementById("fotoPerfil");
+const faceDescriptorInput = document.getElementById("faceDescriptor");
+const faceStatusReg = document.getElementById("faceStatusReg");
+
+btnActivarReg.addEventListener("click", async () => {
+  try {
+    await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
+    await faceapi.nets.faceLandmark68Net.loadFromUri('/models');
+    await faceapi.nets.faceRecognitionNet.loadFromUri('/models');
+
+    mediaStreamReg = await navigator.mediaDevices.getUserMedia({ video: true });
+    videoReg.srcObject = mediaStreamReg;
+    videoReg.style.display = "block";
+
+    // wait for video metadata then match overlay size
+    videoReg.addEventListener("loadedmetadata", () => {
+      overlayReg.width = videoReg.videoWidth;
+      overlayReg.height = videoReg.videoHeight;
+      overlayReg.style.display = "block";
+      startRealTimeDetection();
+    }, { once: true });
+
+    btnActivarReg.style.display = "none";
+    btnCapturarReg.style.display = "inline-flex";
+    faceStatusReg.textContent = "Buscando rostro...";
+    faceStatusReg.style.color = "#facc15";
+  } catch (err) {
+    faceStatusReg.textContent = "Error: " + err.message;
+    faceStatusReg.style.color = "#ef4444";
+  }
+});
+
+function startRealTimeDetection() {
+  const ctx = overlayReg.getContext("2d");
+  detectionInterval = setInterval(async () => {
+    if (videoReg.paused || videoReg.ended) return;
+    ctx.clearRect(0, 0, overlayReg.width, overlayReg.height);
+
+    const detections = await faceapi
+      .detectAllFaces(videoReg, new faceapi.TinyFaceDetectorOptions())
+      .withFaceLandmarks()
+      .withFaceDescriptors();
+
+    if (detections.length > 0) {
+      // draw bounding box
+      const dims = { width: overlayReg.width, height: overlayReg.height };
+      const resized = faceapi.resizeResults(detections, dims);
+      faceapi.draw.drawDetections(overlayReg, resized);
+      faceapi.draw.drawFaceLandmarks(overlayReg, resized);
+
+      faceStatusReg.textContent = "Rostro detectado ✅ — Presiona 'Capturar rostro'";
+      faceStatusReg.style.color = "#22c55e";
+    } else {
+      faceStatusReg.textContent = "No se detecta ningún rostro";
+      faceStatusReg.style.color = "#facc15";
+    }
+  }, 300);
+}
+
+btnCapturarReg.addEventListener("click", async () => {
+  // stop detection loop
+  if (detectionInterval) {
+    clearInterval(detectionInterval);
+    detectionInterval = null;
+  }
+
+  // compute fresh descriptor from video
+  const detections = await faceapi
+    .detectAllFaces(videoReg, new faceapi.TinyFaceDetectorOptions())
+    .withFaceLandmarks()
+    .withFaceDescriptors();
+
+  if (detections.length === 0) {
+    faceStatusReg.textContent = "No se detectó rostro — intenta de nuevo";
+    faceStatusReg.style.color = "#ef4444";
+    startRealTimeDetection();
+    return;
+  }
+
+  const bestDetection = detections[0];
+  currentDescriptor = Array.from(bestDetection.descriptor);
+  faceDescriptorInput.value = JSON.stringify(currentDescriptor);
+
+  // save snapshot
+  canvasReg.width = videoReg.videoWidth;
+  canvasReg.height = videoReg.videoHeight;
+  canvasReg.getContext("2d").drawImage(videoReg, 0, 0);
+  capturedImageReg = canvasReg.toDataURL("image/png");
+  previewReg.innerHTML = `<img src="${capturedImageReg}" alt="Captura" style="max-width:160px;border-radius:8px;">`;
+  fotoPerfilInput.value = capturedImageReg;
+
+  btnCapturarReg.style.display = "none";
+  btnLimpiarReg.style.display = "inline-flex";
+      faceStatusReg.textContent = "Rostro capturado y registrado ✅";
+      faceStatusReg.style.color = "#22c55e";
+      document.getElementById("faceStatusRegBadge").textContent = "✅ Registrado";
+      document.getElementById("faceStatusRegBadge").style.background = "#22c55e";
+
+      // stop camera
+  if (mediaStreamReg) {
+    mediaStreamReg.getTracks().forEach(t => t.stop());
+    videoReg.style.display = "none";
+    overlayReg.style.display = "none";
+  }
+});
+
+btnLimpiarReg.addEventListener("click", () => {
+  if (detectionInterval) {
+    clearInterval(detectionInterval);
+    detectionInterval = null;
+  }
+  currentDescriptor = null;
+  capturedImageReg = null;
+  fotoPerfilInput.value = "";
+  faceDescriptorInput.value = "";
+  previewReg.innerHTML = "Sin rostro";
+  btnLimpiarReg.style.display = "none";
+  btnActivarReg.style.display = "inline-flex";
+  btnCapturarReg.style.display = "none";
+  faceStatusReg.textContent = "";
+  if (mediaStreamReg) {
+    mediaStreamReg.getTracks().forEach(t => t.stop());
+    mediaStreamReg = null;
+  }
+  videoReg.style.display = "none";
+  overlayReg.style.display = "none";
+  const ctx = overlayReg.getContext("2d");
+  ctx.clearRect(0, 0, overlayReg.width, overlayReg.height);
+});
+
+// ─── VOICE CAPTURE V2 (3 recordings + phrase enforcement) ───
+let mediaStreamVoz = null;
+let audioContext = null;
+let audioChunks = [];
+let recorder = null;
+let recognitionReg = null;
+let voiceRecordings = []; // array of PCM arrays
+let currentRecording = 0;
+let voiceTranscriptReg = "";
+
+const MAX_RECORDINGS = 3;
+const btnGrabarVoz = document.getElementById("btnGrabarVoz");
+const btnDetenerVoz = document.getElementById("btnDetenerVoz");
+const btnLimpiarVoz = document.getElementById("btnLimpiarVoz");
+const voiceStatus = document.getElementById("voiceStatus");
+const voiceVisualizer = document.getElementById("voiceVisualizer");
+const voiceVisualizerText = document.getElementById("voiceVisualizerText");
+const voiceDescriptorsInput = document.getElementById("voiceDescriptors");
+const waveformCanvas = document.getElementById("waveformCanvas");
+const voiceProgressSteps = document.querySelectorAll(".vp-step");
+
+function updateVoiceUI() {
+  voiceProgressSteps.forEach((el, idx) => {
+    el.classList.toggle("done", idx < voiceRecordings.length);
+    el.classList.toggle("active", idx === currentRecording && voiceRecordings.length <= idx);
+  });
+  const count = voiceRecordings.length;
+  voiceVisualizerText.textContent = count === 0 ? "Sin grabaciones" : count + "/3 grabaciones";
+  const badge = document.getElementById("voiceStatusRegBadge");
+  if (count >= MAX_RECORDINGS) {
+    badge.textContent = "✅ Completado (" + count + "/3)";
+    badge.style.background = "#22c55e";
+    btnGrabarVoz.textContent = "✅ Completado";
+    btnGrabarVoz.disabled = true;
+    voiceStatus.textContent = "Voz registrada correctamente ✅";
+    voiceStatus.style.color = "#22c55e";
+  } else {
+    badge.textContent = "⚠️ " + count + "/3 grabaciones";
+    btnGrabarVoz.textContent = "🎤 Grabar (" + (count + 1) + "/3)";
+    btnGrabarVoz.disabled = false;
+  }
+  voiceDescriptorsInput.value = JSON.stringify(voiceRecordings);
+}
+
+btnGrabarVoz.addEventListener("click", async () => {
+  if (voiceRecordings.length >= MAX_RECORDINGS) return;
+  voiceStatus.className = "bio-premium-status";
+  voiceTranscriptReg = "";
+  try {
+    mediaStreamVoz = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Start Web Speech API for phrase verification
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      recognitionReg = new SpeechRec();
+      recognitionReg.lang = "es-MX";
+      recognitionReg.continuous = false;
+      recognitionReg.interimResults = false;
+      recognitionReg.maxAlternatives = 1;
+      recognitionReg.onresult = function (e) { voiceTranscriptReg = e.results[0][0].transcript; };
+      recognitionReg.onerror = function () { voiceTranscriptReg = ""; };
+      try { recognitionReg.start(); } catch (e) { voiceTranscriptReg = ""; }
+    }
+
+    recorder = new MediaRecorder(mediaStreamVoz);
+    audioChunks = [];
+    recorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+    recorder.onstop = async () => {
+      if (recognitionReg) { try { recognitionReg.stop(); } catch (e) {} }
+      const blob = new Blob(audioChunks, { type: "audio/webm" });
+      const arrayBuffer = await blob.arrayBuffer();
+      const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+      const pcmData = audioBuffer.getChannelData(0);
+      const targetLen = 16000;
+      const step = Math.max(1, Math.floor(pcmData.length / targetLen));
+      const downsampled = [];
+      for (let i = 0; i < pcmData.length && downsampled.length < targetLen; i += step)
+        downsampled.push(pcmData[i]);
+      while (downsampled.length < targetLen) downsampled.push(0);
+      const pcm = downsampled.slice(0, targetLen);
+
+      // Verify transcript matches user's chosen phrase
+      const chosenPhrase = document.getElementById("registerVozPhrase").value.trim().toLowerCase();
+      if (!chosenPhrase || chosenPhrase.length < 15) {
+        voiceStatus.textContent = "❌ Define tu frase personal (mín. 15 caracteres) antes de grabar.";
+        voiceStatus.style.color = "#ef4444";
+        btnGrabarVoz.style.display = "inline-flex";
+        btnDetenerVoz.style.display = "none";
+        if (mediaStreamVoz) { mediaStreamVoz.getTracks().forEach(t => t.stop()); mediaStreamVoz = null; }
+        if (audioContext) { audioContext.close(); audioContext = null; }
+        btnGrabarVoz.disabled = false;
+        btnGrabarVoz.textContent = "🎤 Reintentar (" + (voiceRecordings.length + 1) + "/3)";
+        return;
+      }
+      if (!voiceTranscriptReg || voiceTranscriptReg.toLowerCase().trim() !== chosenPhrase) {
+        voiceStatus.textContent = "❌ La frase no coincide. Di exactamente: \"" + document.getElementById("registerVozPhrase").value.trim() + "\"";
+        voiceStatus.style.color = "#ef4444";
+        btnGrabarVoz.style.display = "inline-flex";
+        btnDetenerVoz.style.display = "none";
+        if (mediaStreamVoz) { mediaStreamVoz.getTracks().forEach(t => t.stop()); mediaStreamVoz = null; }
+        if (audioContext) { audioContext.close(); audioContext = null; }
+        btnGrabarVoz.disabled = false;
+        btnGrabarVoz.textContent = "🎤 Reintentar (" + (voiceRecordings.length + 1) + "/3)";
+        return;
+      }
+
+      // Check for silent audio
+      let maxAbs = 0;
+      for (let i = 0; i < pcm.length; i++) { const a = Math.abs(pcm[i]); if (a > maxAbs) maxAbs = a; }
+      if (maxAbs < 0.01) {
+        voiceStatus.textContent = "❌ No se detectó voz. Habla más fuerte.";
+        voiceStatus.style.color = "#ef4444";
+        btnGrabarVoz.style.display = "inline-flex";
+        btnDetenerVoz.style.display = "none";
+        if (mediaStreamVoz) { mediaStreamVoz.getTracks().forEach(t => t.stop()); mediaStreamVoz = null; }
+        if (audioContext) { audioContext.close(); audioContext = null; }
+        btnGrabarVoz.disabled = false;
+        btnGrabarVoz.textContent = "🎤 Reintentar (" + (voiceRecordings.length + 1) + "/3)";
+        return;
+      }
+
+      // Save recording
+      voiceRecordings.push(pcm);
+      drawWaveform(pcm);
+
+      voiceStatus.textContent = "✅ Grabación " + voiceRecordings.length + "/3 exitosa";
+      voiceStatus.style.color = "#22c55e";
+      updateVoiceUI();
+
+      btnGrabarVoz.style.display = "inline-flex";
+      btnDetenerVoz.style.display = "none";
+      btnLimpiarVoz.style.display = voiceRecordings.length > 0 ? "inline-flex" : "none";
+      if (voiceRecordings.length >= MAX_RECORDINGS) {
+        btnGrabarVoz.disabled = true;
+        btnGrabarVoz.textContent = "✅ Completado";
+      }
+      if (mediaStreamVoz) { mediaStreamVoz.getTracks().forEach(t => t.stop()); mediaStreamVoz = null; }
+      if (audioContext) { audioContext.close(); audioContext = null; }
+    };
+    recorder.start();
+    btnGrabarVoz.style.display = "none";
+    btnDetenerVoz.style.display = "inline-flex";
+    voiceStatus.textContent = "🎤 Grabando " + (voiceRecordings.length + 1) + "/3... di la frase";
+    voiceStatus.style.color = "#ef4444";
+    setTimeout(() => {
+      if (recorder && recorder.state === "recording") recorder.stop();
+    }, 3500);
+  } catch (err) {
+    voiceStatus.textContent = "Error: " + err.message;
+    voiceStatus.style.color = "#ef4444";
+    btnGrabarVoz.disabled = false;
+    btnGrabarVoz.textContent = "🎤 Reintentar (" + (voiceRecordings.length + 1) + "/3)";
+  }
+});
+
+btnDetenerVoz.addEventListener("click", () => {
+  if (recorder && recorder.state === "recording") recorder.stop();
+});
+
+btnLimpiarVoz.addEventListener("click", () => {
+  voiceRecordings = [];
+  currentRecording = 0;
+  voiceDescriptorsInput.value = "";
+  voiceVisualizerText.textContent = "Sin grabaciones";
+  waveformCanvas.style.display = "none";
+  btnLimpiarVoz.style.display = "none";
+  btnGrabarVoz.style.display = "inline-flex";
+  btnGrabarVoz.disabled = false;
+  btnGrabarVoz.textContent = "🎤 Grabar (1/3)";
+  voiceStatus.textContent = "Graba la frase 3 veces";
+  voiceStatus.style.color = "#9ca3af";
+  document.getElementById("voiceStatusRegBadge").textContent = "⚠️ No registrado";
+  document.getElementById("voiceStatusRegBadge").style.background = "rgba(250,204,21,0.15)";
+  if (mediaStreamVoz) { mediaStreamVoz.getTracks().forEach(t => t.stop()); mediaStreamVoz = null; }
+  if (audioContext) { audioContext.close(); audioContext = null; }
+  if (recognitionReg) { try { recognitionReg.stop(); } catch (e) {} recognitionReg = null; }
+  updateVoiceUI();
+});
+
+function drawWaveform(pcm) {
+  const canvas = waveformCanvas;
+  canvas.style.display = "block";
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = "#c1121f";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const step = Math.max(1, Math.floor(pcm.length / w));
+  for (let i = 0; i < w; i++) {
+    const idx = i * step;
+    const val = pcm[idx] || 0;
+    const y = h / 2 + (val * h * 0.4);
+    i === 0 ? ctx.moveTo(i, y) : ctx.lineTo(i, y);
+  }
+  ctx.stroke();
+}
+
+// Init UI
+updateVoiceUI();
+
+// ─── SUBMIT ───
+form.addEventListener("submit", async function(e) {
+
+  // =========================
+  // ❌ NOMBRE CON NÚMEROS
+  // =========================
+  if (/\d/.test(nombre.value)) {
+    e.preventDefault();
+    alert("El nombre no puede contener números");
+    return;
+  }
+
+  // =========================
+  // ❌ EDAD INVÁLIDA
+  // =========================
+  if (edad.value < 4 || edad.value > 120) {
+    e.preventDefault();
+    alert("Edad inválida");
+    return;
+  }
+
+  // =========================
+  // ❌ CONTRASEÑAS DIFERENTES
+  // =========================
+  if (password.value !== password2.value) {
+    e.preventDefault();
+    alert("Las contraseñas no coinciden");
+    return;
+  }
+
+  // =========================
+  // ❌ NÚMEROS CONSECUTIVOS
+  // =========================
+  const consecutivos = [
+    "012", "123", "234", "345", "456", "567", "678", "789", "890"
+  ];
+
+  for (let seq of consecutivos) {
+    if (password.value.includes(seq)) {
+      e.preventDefault();
+      alert("La contraseña no puede contener números consecutivos");
+      return;
+    }
+  }
+
+  // =========================
+  // ❌ MENOS DE 8 CARACTERES
+  // =========================
+  if (password.value.length < 8) {
+    e.preventDefault();
+    alert("La contraseña debe tener mínimo 8 caracteres");
+    return;
+  }
+
+  // =========================
+  // ❌ SIN NÚMEROS
+  // =========================
+  if (!/\d/.test(password.value)) {
+    e.preventDefault();
+    alert("La contraseña debe contener al menos un número");
+    return;
+  }
+
+  // ─── ENVIAR VÍA FETCH (JSON) ───
+  e.preventDefault();
+
+  const data = {
+    username: document.getElementById("username").value,
+    nombre: nombre.value,
+    email: document.getElementById("email").value,
+    edad: edad.value,
+    password: password.value,
+    confirmPassword: password2.value,
+    fotoPerfil: fotoPerfilInput.value || undefined,
+    faceDescriptor: faceDescriptorInput.value || undefined,
+    voiceDescriptors: voiceDescriptorsInput.value || undefined,
+    vozPhrase: document.getElementById("registerVozPhrase").value.trim() || undefined
+  };
+
+  try {
+    const res = await fetch("/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    const html = await res.text();
+    // replace page content with server response
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (err) {
+    alert("Error al enviar el formulario");
+  }
+});
+
+</script>
+
+<style>
+.biometric-section-premium { margin-top:20px;padding:20px;background:rgba(17,17,17,0.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;border:1px solid rgba(255,255,255,0.06); }
+.bio-section-header { display:flex;align-items:center;gap:8px;margin-bottom:6px;color:var(--accent);font-family:'Oswald',sans-serif;font-size:16px;font-weight:600; }
+.bio-optional { font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,0.06);color:var(--text-dim);font-family:'Inter',sans-serif;margin-left:auto; }
+.bio-desc { font-size:12px;color:var(--text-dim);margin-bottom:16px; }
+.bio-cards-grid { display:grid;grid-template-columns:1fr 1fr;gap:14px; }
+.bio-premium-card { background:rgba(0,0,0,0.3);border-radius:14px;border:1px solid rgba(255,255,255,0.05);overflow:hidden;transition:0.3s; }
+.bio-premium-card:hover { border-color:rgba(220,38,38,0.2); }
+.bio-premium-head { display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.04); }
+.bio-premium-icon { width:36px;height:36px;border-radius:10px;background:rgba(220,38,38,0.1);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0; }
+.bio-premium-info { display:flex;flex-direction:column;gap:2px; }
+.bio-premium-title { font-size:13px;font-weight:600;color:var(--text); }
+.bio-premium-badge { font-size:10px;padding:1px 8px;border-radius:20px;background:rgba(250,204,21,0.15);color:#facc15;font-weight:600;display:inline-block;width:fit-content; }
+.bio-premium-body { padding:12px; }
+.bio-cam-wrap { position:relative;border-radius:10px;overflow:hidden;background:#000;margin-bottom:8px;min-height:120px; }
+.bio-cam-wrap video { width:100%;height:auto;display:none;border-radius:10px; }
+.bio-cam-wrap canvas { position:absolute;top:0;left:0;width:100%;height:100%;display:none;border-radius:10px; }
+.bio-preview-state { border-radius:8px;border:1px dashed rgba(255,255,255,0.08);padding:10px;text-align:center;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6b7280; }
+.bio-voice-state { flex-direction:column;gap:4px; }
+.bio-waveform { width:100%;height:45px;border-radius:8px;display:none;background:rgba(0,0,0,0.3);margin-bottom:6px; }
+.bio-premium-actions { display:flex;gap:6px;flex-wrap:wrap; }
+.bio-premium-status { margin-top:6px;font-size:11px;color:#9ca3af;min-height:16px; }
+.bio-btn { padding:7px 14px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--accent),var(--primary));color:white;font-size:12px;font-weight:600;cursor:pointer;transition:0.3s;font-family:'Inter',sans-serif; }
+.bio-btn:hover { transform:scale(1.04);box-shadow:0 4px 15px rgba(220,38,38,0.3); }
+.bio-btn-sec { background:rgba(255,255,255,0.06) !important;color:var(--text-dim) !important; }
+.bio-btn-sec:hover { background:rgba(255,255,255,0.1) !important;box-shadow:none !important; }
+.voice-phrase-input-group { margin-bottom:10px; }
+.voice-phrase-label { display:block;font-size:11px;color:var(--text-dim);margin-bottom:4px; }
+.voice-phrase-input { width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.4);color:white;font-size:12px;outline:none;transition:0.3s;box-sizing:border-box;font-family:'Inter',sans-serif; }
+.voice-phrase-input:focus { border-color:var(--accent);box-shadow:0 0 0 3px rgba(220,38,38,0.15); }
+.voice-phrase-count { display:block;font-size:10px;color:var(--text-dim);margin-top:2px;text-align:right; }
+
+/* Voice progress steps */
+.voice-progress { display:flex;gap:8px;justify-content:center;margin-bottom:10px; }
+.vp-step { width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:rgba(255,255,255,0.05);color:var(--text-dim);border:2px solid rgba(255,255,255,0.06);transition:all 0.3s; }
+.vp-step.active { border-color:var(--accent);color:var(--accent);background:rgba(220,38,38,0.1);box-shadow:0 0 10px rgba(220,38,38,0.2);animation:vpPulse 1s ease infinite; }
+.vp-step.done { background:rgba(34,197,94,0.15);border-color:#22c55e;color:#22c55e; }
+@keyframes vpPulse { 0%,100%{box-shadow:0 0 10px rgba(220,38,38,0.2);} 50%{box-shadow:0 0 20px rgba(220,38,38,0.4);} }
+
+@media(max-width:600px){ .bio-cards-grid{grid-template-columns:1fr;} }
+</style>

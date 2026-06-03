@@ -1,0 +1,66 @@
+<% var titulo = 'Carrito'; %>
+
+<h2>Tu <span>Carrito</span></h2>
+
+<% if (locals.mensaje) { %>
+  <div class="<%= mensaje.type %>"><%= mensaje.text %></div>
+<% } %>
+<% if (locals.mensajeCarrito) { %>
+  <div class="<%= mensajeCarrito.type %>"><%= mensajeCarrito.text %></div>
+<% } %>
+
+<% if (carrito && carrito.length > 0) { %>
+  <div class="table-container" style="margin-top:20px;">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Precio</th>
+          <th>Cantidad</th>
+          <th>Subtotal</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% carrito.forEach(function(item) { %>
+          <tr>
+            <td style="display:flex;align-items:center;gap:12px;">
+              <img src="<%= item.imagen %>" alt="<%= item.nombre %>" class="product-img">
+              <span><%= item.nombre %></span>
+            </td>
+            <td>$<%= item.precio.toFixed(2) %></td>
+            <td>
+              <form action="/carrito/update/<%= item.id %>" method="POST">
+                <input type="number" name="cantidad" value="<%= item.cantidad %>" min="1" max="<%= item.stock %>" style="width:60px;padding:6px;border-radius:6px;border:1px solid #333;background:#0f0f0f;color:white;text-align:center;" onchange="this.form.submit()">
+              </form>
+            </td>
+            <td>$<%= (item.precio * item.cantidad).toFixed(2) %></td>
+            <td>
+              <form action="/carrito/remove/<%= item.id %>" method="POST" style="display:inline;">
+                <button type="submit" class="delete" style="background:none;border:none;color:#ef4444;cursor:pointer;font-weight:bold;">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid #262626;flex-wrap:wrap;gap:16px;">
+    <div>
+      <span style="color:#9ca3af;">Total: </span>
+      <strong style="font-size:24px;color:#dc2626;">$<%= total.toFixed(2) %></strong>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <form action="/carrito/clear" method="POST" style="display:inline;">
+        <button type="submit" class="btn-cancel">Vaciar</button>
+      </form>
+      <a href="/pedidos/checkout" class="btn-checkout">Ir a pagar</a>
+    </div>
+  </div>
+<% } else { %>
+  <div class="empty">
+    <p>Tu carrito está vacío</p>
+    <a href="/productos" class="btn-checkout">Ir a tienda</a>
+  </div>
+<% } %>

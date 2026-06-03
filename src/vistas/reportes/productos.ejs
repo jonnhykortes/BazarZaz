@@ -1,0 +1,114 @@
+<% var titulo = 'Reporte de Productos'; %>
+
+<h2>Reporte de <span>Productos</span></h2>
+<p style="color:#9ca3af;margin-bottom:16px;">Total: <%= productos.length %> productos</p>
+
+<div style="display:flex;gap:10px;margin-bottom:16px;">
+  <button onclick="generarPDF(this)" class="btn btn-primary">📄 Descargar PDF</button>
+  <button onclick="imprimirPDF(this)" class="btn btn-primary">🖨 Imprimir</button>
+  <a href="/reportes" class="btn-cancel">← Volver</a>
+</div>
+
+<div id="reporteContenido" style="overflow-x:auto;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <th>Categoría</th>
+        <th>Fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% productos.forEach(p => { %>
+        <tr>
+          <td><%= p.nombre %></td>
+          <td>$<%= p.precio.toFixed(2) %></td>
+          <td><%= p.stock %></td>
+          <td><%= p.categoria || 'general' %></td>
+          <td><%= p.createdAt ? new Date(p.createdAt).toLocaleDateString('es-MX') : '-' %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/js/reporteTicket.js"></script>
+<script>
+var datosProductos = <%- JSON.stringify(productos.map(function(p) { return { nombre: p.nombre, precio: p.precio, stock: p.stock }; })) %>;
+var logoDataURL = null;
+(function() {
+  var img = new Image();
+  img.onload = function() {
+    var c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    c.getContext('2d').drawImage(img, 0, 0);
+    logoDataURL = c.toDataURL('image/png');
+  };
+  img.src = '/img/BazarZaZ.png';
+})();
+var adminName = <%- JSON.stringify(usuario ? usuario.nombre : 'Administrador') %>;
+var statsProductos = [
+  { label: 'Total productos', value: datosProductos.length },
+  { label: 'Stock total', value: datosProductos.reduce(function(s, p) { return s + p.stock; }, 0) },
+  { label: 'Valor inventario', value: '$' + datosProductos.reduce(function(s, p) { return s + p.precio * p.stock; }, 0).toFixed(2) },
+];
+function buildTicketOpts() {
+  var now = new Date();
+  var folio = 'BZ-' + now.getFullYear().toString().slice(-2) +
+    String(now.getMonth() + 1).padStart(2, '0') +
+    String(now.getDate()).padStart(2, '0') + '-' +
+    Math.random().toString(36).substring(2, 6).toUpperCase();
+  var qrDataURL = null;
+  try {
+    var qrData = 'Folio: ' + folio + '\nFecha: ' + now.toLocaleString('es-MX') + '\nTipo: PRODUCTOS\nUsuario: ' + adminName;
+    var qr = qrcode(0, 'M');
+    qr.addData(qrData);
+    qr.make();
+    var cells = qr.getModuleCount();
+    var cellSize = 3;
+    var qc = document.createElement('canvas');
+    qc.width = cells * cellSize;
+    qc.height = cells * cellSize;
+    var ctx = qc.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, qc.width, qc.height);
+    ctx.fillStyle = '#000000';
+    for (var r = 0; r < cells; r++) {
+      for (var c = 0; c < cells; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
+      }
+    }
+    qrDataURL = qc.toDataURL('image/png');
+  } catch (e) { /* QR fallo silencioso */ }
+  return {
+    titulo: 'PRODUCTOS',
+    datos: datosProductos,
+    campos: [
+      { label: 'Producto', key: 'nombre' },
+      { label: 'Precio', key: 'precio', prefix: '$', decimals: 2 },
+      { label: 'Stock', key: 'stock' },
+    ],
+    archivo: 'reporte-productos.pdf',
+    logoDataURL: logoDataURL,
+    qrDataURL: qrDataURL,
+    estadisticas: statsProductos,
+    usuario: adminName,
+    folio: folio,
+  };
+}
+function generarPDF(btn) {
+  btn.disabled = true; btn.textContent = 'Generando...';
+  generarTicketPDF(buildTicketOpts());
+  btn.disabled = false; btn.textContent = '📄 Descargar PDF';
+}
+function imprimirPDF(btn) {
+  btn.disabled = true; btn.textContent = 'Imprimiendo...';
+  imprimirTicketPDF(buildTicketOpts());
+  btn.disabled = false; btn.textContent = '🖨 Imprimir';
+}
+</script>

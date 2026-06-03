@@ -1,0 +1,35 @@
+<% var titulo = usuario ? 'Editar Usuario' : 'Nuevo Usuario'; %>
+
+<h2><%= usuario ? 'Editar' : 'Nuevo' %> <span>Usuario</span></h2>
+
+<div class="wrapper">
+  <div style="width:100%;max-width:420px;background:var(--card);padding:30px;border-radius:14px;border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+
+    <% if (locals.mensaje) { %>
+      <div class="<%= mensaje.type %>"><%= mensaje.text %></div>
+    <% } %>
+
+    <form action="/admin/usuarios/save/<%= usuario ? usuario._id : 'nuevo' %>" method="POST">
+      <div class="input-group">
+        <input type="text" name="nombre" placeholder="Nombre" value="<%= usuario ? usuario.nombre : '' %>" required>
+      </div>
+      <div class="input-group">
+        <input type="email" name="email" placeholder="Email" value="<%= usuario ? usuario.email : '' %>" required>
+      </div>
+      <div class="input-group">
+        <input type="number" name="edad" placeholder="Edad" min="4" max="120" value="<%= usuario ? usuario.edad : '' %>" required>
+      </div>
+      <div class="input-group">
+        <label style="display:block;font-size:13px;color:#9ca3af;margin-bottom:4px;">Rol</label>
+        <select name="role" class="select-role" style="width:100%;">
+          <option value="cliente" <%= usuario && usuario.role === 'cliente' ? 'selected' : '' %>>Cliente</option>
+          <option value="admin" <%= usuario && usuario.role === 'admin' ? 'selected' : '' %>>Admin</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <a href="/admin/usuarios" class="btn-cancel" style="text-decoration:none;display:inline-flex;align-items:center;">Cancelar</a>
+        <button type="submit" class="btn-save" style="flex:1;">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>

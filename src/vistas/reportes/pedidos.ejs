@@ -1,0 +1,117 @@
+<% var titulo = 'Reporte de Pedidos'; %>
+
+<h2>Reporte de <span>Pedidos</span></h2>
+<p style="color:#9ca3af;margin-bottom:16px;">Total: <%= pedidos.length %> pedidos</p>
+
+<div style="display:flex;gap:10px;margin-bottom:16px;">
+  <button onclick="generarPDF(this)" class="btn btn-primary">📄 Descargar PDF</button>
+  <button onclick="imprimirPDF(this)" class="btn btn-primary">🖨 Imprimir</button>
+  <a href="/reportes" class="btn-cancel">← Volver</a>
+</div>
+
+<div id="reporteContenido" style="overflow-x:auto;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Cliente</th>
+        <th>Email</th>
+        <th>Items</th>
+        <th>Total</th>
+        <th>Estado</th>
+        <th>Fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% pedidos.forEach(p => { %>
+        <tr>
+          <td>#<%= p._id.toString().slice(-6) %></td>
+          <td><%= p.nombreCliente %></td>
+          <td><%= p.emailCliente %></td>
+          <td><%= p.items.length %></td>
+          <td>$<%= p.total.toFixed(2) %></td>
+          <td><span class="role <%= p.estado %>"><%= p.estado %></span></td>
+          <td><%= new Date(p.createdAt).toLocaleDateString('es-MX') %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/js/reporteTicket.js"></script>
+<script>
+var datosPedidos = <%- JSON.stringify(pedidos.map(function(p) { return { nombreCliente: p.nombreCliente, total: p.total, fecha: new Date(p.createdAt).toLocaleDateString('es-MX') }; })) %>;
+var logoDataURL = null;
+(function() {
+  var img = new Image();
+  img.onload = function() {
+    var c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    c.getContext('2d').drawImage(img, 0, 0);
+    logoDataURL = c.toDataURL('image/png');
+  };
+  img.src = '/img/BazarZaZ.png';
+})();
+var adminName = <%- JSON.stringify(usuario ? usuario.nombre : 'Administrador') %>;
+var statsPedidos = [
+  { label: 'Total pedidos', value: datosPedidos.length },
+  { label: 'Monto acumulado', value: '$' + datosPedidos.reduce(function(s, p) { return s + p.total; }, 0).toFixed(2) },
+];
+function buildTicketOpts() {
+  var now = new Date();
+  var folio = 'BZ-' + now.getFullYear().toString().slice(-2) +
+    String(now.getMonth() + 1).padStart(2, '0') +
+    String(now.getDate()).padStart(2, '0') + '-' +
+    Math.random().toString(36).substring(2, 6).toUpperCase();
+  var qrDataURL = null;
+  try {
+    var qrData = 'Folio: ' + folio + '\nFecha: ' + now.toLocaleString('es-MX') + '\nTipo: PEDIDOS\nUsuario: ' + adminName;
+    var qr = qrcode(0, 'M');
+    qr.addData(qrData);
+    qr.make();
+    var cells = qr.getModuleCount();
+    var cellSize = 3;
+    var qc = document.createElement('canvas');
+    qc.width = cells * cellSize;
+    qc.height = cells * cellSize;
+    var ctx = qc.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, qc.width, qc.height);
+    ctx.fillStyle = '#000000';
+    for (var r = 0; r < cells; r++) {
+      for (var c = 0; c < cells; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
+      }
+    }
+    qrDataURL = qc.toDataURL('image/png');
+  } catch (e) { /* QR fallo silencioso */ }
+  return {
+    titulo: 'PEDIDOS',
+    datos: datosPedidos,
+    campos: [
+      { label: 'Cliente', key: 'nombreCliente' },
+      { label: 'Total', key: 'total', prefix: '$', decimals: 2 },
+      { label: 'Fecha', key: 'fecha' },
+    ],
+    archivo: 'reporte-pedidos.pdf',
+    logoDataURL: logoDataURL,
+    qrDataURL: qrDataURL,
+    estadisticas: statsPedidos,
+    usuario: adminName,
+    folio: folio,
+  };
+}
+function generarPDF(btn) {
+  btn.disabled = true; btn.textContent = 'Generando...';
+  generarTicketPDF(buildTicketOpts());
+  btn.disabled = false; btn.textContent = '📄 Descargar PDF';
+}
+function imprimirPDF(btn) {
+  btn.disabled = true; btn.textContent = 'Imprimiendo...';
+  imprimirTicketPDF(buildTicketOpts());
+  btn.disabled = false; btn.textContent = '🖨 Imprimir';
+}
+</script>

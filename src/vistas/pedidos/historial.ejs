@@ -1,0 +1,47 @@
+<% var titulo = 'Mis Pedidos'; %>
+
+<h2>Mis <span>Pedidos</span></h2>
+
+<% if (locals.mensaje) { %>
+  <div class="<%= mensaje.type %>"><%= mensaje.text %></div>
+<% } %>
+
+<% if (pedidos && pedidos.length > 0) { %>
+  <div style="display:flex;flex-direction:column;gap:16px;margin-top:20px;">
+    <% pedidos.forEach(function(o) { %>
+      <div style="background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #262626;background:rgba(128,0,32,0.04);">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-weight:700;font-family:monospace;">#<%= o._id.toString().slice(-8) %></span>
+            <span style="font-size:13px;color:#9ca3af;"><%= new Date(o.createdAt).toLocaleDateString('es-MX',{year:'numeric',month:'long',day:'numeric'}) %></span>
+          </div>
+          <span class="role <%= o.estado %>"><%= o.estado %></span>
+        </div>
+        <div style="padding:14px 20px;">
+          <% o.items.forEach(function(item) { %>
+            <div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #262626;">
+              <img src="<%= item.imagen %>" alt="<%= item.nombre %>" style="width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid #333;">
+              <div>
+                <div style="font-weight:600;"><%= item.nombre %></div>
+                <div style="font-size:13px;color:#9ca3af;">x<%= item.cantidad %></div>
+                <div style="color:#dc2626;font-weight:600;">$<%= (item.precio * item.cantidad).toFixed(2) %></div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+        <div style="padding:14px 20px;border-top:1px solid #262626;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+          <div><span style="color:#9ca3af;">Total: </span><strong style="color:#dc2626;font-size:18px;">$<%= o.total.toFixed(2) %></strong></div>
+          <div style="text-align:right;font-size:13px;color:#9ca3af;max-width:300px;">
+            <span>Entregar en:</span>
+            <p style="color:white;margin-top:2px;"><%= o.direccion %></p>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } else { %>
+  <div class="empty">
+    <p>No tienes pedidos aún</p>
+    <a href="/productos" class="btn-checkout">Ir a tienda</a>
+  </div>
+<% } %>

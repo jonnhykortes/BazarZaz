@@ -1,0 +1,1506 @@
+<% var titulo = 'Mi Perfil'; %>
+
+<div class="perfil-dash">
+
+  <!-- ═══════ BANNER SOCIAL ═══════ -->
+  <div class="profile-banner">
+    <div class="profile-banner-bg">
+      <div class="profile-banner-overlay"></div>
+      <svg class="profile-banner-pattern" width="100%" height="100%" viewBox="0 0 400 200"><defs><pattern id="dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.03)"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/></svg>
+    </div>
+    <div class="profile-banner-content">
+      <div class="profile-banner-avatar">
+        <% if (usuario.fotoPerfil) { %>
+          <img src="<%= usuario.fotoPerfil %>" alt="Foto" class="profile-banner-img" id="bannerPfpImg" onerror="this.style.display='none';document.getElementById('bannerPfpPlaceholder').style.display='flex'">
+          <div class="profile-banner-placeholder" id="bannerPfpPlaceholder" style="display:none;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+        <% } else { %>
+          <div class="profile-banner-placeholder" id="bannerPfpPlaceholder">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+        <% } %>
+        <div class="profile-banner-online"></div>
+      </div>
+      <div class="profile-banner-info">
+        <h1 class="profile-banner-name"><%= usuario.nombre %></h1>
+        <div class="profile-banner-meta">
+          <span class="role-tag role-banner <%= usuario.role %>"><%= usuario.role %></span>
+          <span class="profile-banner-date">Miembro desde <%= new Date(usuario.fechaRegistro).toLocaleDateString('es-MX',{year:'numeric',month:'long'}) %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ STATS ═══════ -->
+  <div class="profile-stats">
+    <div class="profile-stat-card">
+      <div class="profile-stat-icon" style="background:rgba(220,38,38,0.1);color:var(--accent);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+      </div>
+      <div class="profile-stat-info">
+        <span class="profile-stat-num">0</span>
+        <span class="profile-stat-label">Pedidos</span>
+      </div>
+    </div>
+    <div class="profile-stat-card">
+      <div class="profile-stat-icon" style="background:rgba(34,197,94,0.1);color:#22c55e;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="profile-stat-info">
+        <span class="profile-stat-num"><%= usuario.faceDescriptor && usuario.faceDescriptor.length === 128 ? 1 : 0 %></span>
+        <span class="profile-stat-label">Biometría Facial</span>
+      </div>
+    </div>
+    <div class="profile-stat-card">
+      <div class="profile-stat-icon" style="background:rgba(234,179,8,0.1);color:#eab308;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      </div>
+      <div class="profile-stat-info">
+        <span class="profile-stat-num"><%= (usuario.faceDescriptor && usuario.faceDescriptor.length === 128 ? 1 : 0) + ((usuario.voiceDescriptors && usuario.voiceDescriptors.length >= 3) || (usuario.voiceDescriptor && usuario.voiceDescriptor.length >= 1000) ? 1 : 0) %></span>
+        <span class="profile-stat-label">Métodos Activos</span>
+      </div>
+    </div>
+    <div class="profile-stat-card">
+      <div class="profile-stat-icon" style="background:rgba(99,102,241,0.1);color:#818cf8;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="profile-stat-info">
+        <span class="profile-stat-num"><%= usuario.accesoLogs && usuario.accesoLogs.length > 0 ? new Date(usuario.accesoLogs[usuario.accesoLogs.length-1].fecha).toLocaleDateString('es-MX',{day:'numeric',month:'short'}) : '—' %></span>
+        <span class="profile-stat-label">Última Actividad</span>
+      </div>
+    </div>
+  </div>
+
+  <% if (locals.mensaje) { %>
+    <div class="msg-animated <%= mensaje.type %>"><%= mensaje.text %></div>
+  <% } %>
+
+  <!-- === CUENTA === -->
+  <section class="dash-section" id="configuracion">
+    <div class="section-head">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Cuenta</span>
+    </div>
+    <div class="dash-grid-3">
+      <!-- FOTO -->
+      <div class="dash-card">
+        <div class="card-label">Foto de perfil</div>
+
+        <!-- PHOTO PREVIEW -->
+        <div class="pfp-preview-wrap" id="pfpPreviewWrap">
+          <% if (usuario.fotoPerfil) { %>
+            <img src="<%= usuario.fotoPerfil %>" alt="Foto" class="pfp-preview-img" id="pfpPreviewImg">
+          <% } else { %>
+            <div class="pfp-preview-placeholder" id="pfpPreviewPlaceholder">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+          <% } %>
+          <div class="pfp-preview-overlay">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Cambiar foto</span>
+          </div>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="pfp-actions">
+          <button type="button" id="btnPfpGallery" class="dash-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Galería
+          </button>
+          <button type="button" id="btnActivarCamaraPerfil" class="dash-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Cámara
+          </button>
+          <button type="button" id="btnPfpDelete" class="dash-btn dash-btn-sec" style="color:#ef4444!important;<%= usuario.fotoPerfil ? '' : 'display:none;' %>">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Eliminar
+          </button>
+        </div>
+
+        <!-- DRAG & DROP ZONE -->
+        <div class="pfp-dropzone" id="pfpDropzone">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Arrastra una imagen aquí o haz clic para subir</span>
+        </div>
+
+        <!-- HIDDEN FILE INPUT -->
+        <input type="file" id="pfpFileInput" accept="image/*" style="display:none;">
+
+        <!-- CAMERA -->
+        <div id="camaraPerfil" class="cam-box" style="display:none;">
+          <div class="cam-wrap-sm">
+            <video id="videoPerfil" autoplay muted playsinline></video>
+            <canvas id="canvasPerfil" style="display:none;"></canvas>
+          </div>
+          <div class="dash-btn-group">
+            <button type="button" id="btnCapturarPerfil" class="dash-btn">Capturar</button>
+            <button type="button" id="btnCancelarCamara" class="dash-btn dash-btn-sec">Cancelar</button>
+          </div>
+          <p class="dash-status" style="color:#9ca3af;text-align:center;">Sonríe para la foto 😊</p>
+        </div>
+
+        <!-- PREVIEW MODAL -->
+        <div class="pfp-modal-overlay" id="pfpModalOverlay" style="display:none;">
+          <div class="pfp-modal">
+            <div class="pfp-modal-head">
+              <span>Previsualizar foto</span>
+              <button type="button" id="pfpModalClose" class="pfp-modal-close">&times;</button>
+            </div>
+            <div class="pfp-modal-body">
+              <img id="pfpModalPreview" src="" alt="Preview">
+            </div>
+            <div class="pfp-modal-actions">
+              <button type="button" id="pfpModalCancel" class="dash-btn dash-btn-sec">Cancelar</button>
+              <button type="button" id="pfpModalSave" class="dash-btn">Guardar foto</button>
+            </div>
+            <p id="statusFoto" class="dash-status" style="text-align:center;"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFORMACIÓN -->
+      <div class="dash-card">
+        <div class="card-label">Información</div>
+        <div class="info-grid">
+          <div class="info-row"><span class="info-key">Nombre</span><span class="info-val"><%= usuario.nombre %></span></div>
+          <div class="info-row">
+            <span class="info-key">Email</span>
+            <span class="info-val">
+              <span id="emailCensurado"><%= usuario.email.slice(0,3)+'***@***'+usuario.email.slice(usuario.email.indexOf('.')) %></span>
+              <span id="emailCompleto" style="display:none;"><%= usuario.email %></span>
+              <button type="button" id="btnVerEmail" class="dash-btn-tiny">Ver</button>
+            </span>
+          </div>
+          <div class="info-row"><span class="info-key">Usuario</span><span class="info-val"><%= usuario.username || '—' %></span></div>
+          <div class="info-row"><span class="info-key">Edad</span><span class="info-val"><%= usuario.edad %> años</span></div>
+          <div class="info-row"><span class="info-key">Rol</span><span class="info-val"><span class="role-tag <%= usuario.role %>"><%= usuario.role %></span></span></div>
+          <div class="info-row"><span class="info-key">Registro</span><span class="info-val"><%= new Date(usuario.fechaRegistro).toLocaleDateString('es-MX',{year:'numeric',month:'short',day:'numeric'}) %></span></div>
+        </div>
+      </div>
+
+      <!-- CONTRASEÑA -->
+      <div class="dash-card">
+        <div class="card-label">Cambiar contraseña</div>
+        <form id="formCambiarPassword" class="dash-form">
+          <input type="password" id="passActual" placeholder="Contraseña actual">
+          <input type="password" id="passNueva" placeholder="Nueva contraseña">
+          <input type="password" id="passConfirm" placeholder="Confirmar contraseña">
+          <button type="submit" class="dash-btn" style="width:100%;">Actualizar</button>
+        </form>
+        <p id="statusPassword" class="dash-status"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- === SEGURIDAD BIOMÉTRICA === -->
+  <section class="dash-section">
+    <div class="section-head">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Seguridad biométrica</span>
+    </div>
+    <div class="dash-grid-2">
+
+      <!-- FACIAL CARD -->
+      <div class="dash-card bio-dash-card">
+        <div class="bio-dash-head">
+          <div class="bio-dash-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <div class="card-label" style="margin:0;">Reconocimiento Facial</div>
+            <p style="font-size:11px;color:var(--text-dim);margin:2px 0 0;">
+              <% if (usuario.faceUpdatedAt) { %>Última actualización: <%= new Date(usuario.faceUpdatedAt).toLocaleDateString('es-MX',{year:'numeric',month:'short',day:'numeric'}) %><% } else { %>No registrado aún<% } %>
+            </p>
+          </div>
+          <label class="dash-switch">
+            <input type="checkbox" id="toggleFacial" <%= usuario.facialActivado ? 'checked' : '' %>>
+            <span class="dash-slider"></span>
+          </label>
+        </div>
+
+        <div class="bio-dash-status">
+          <div class="bio-dash-stat">
+            <span class="stat-key">Estado</span>
+            <span class="stat-val" id="facialStatusText">
+              <%= usuario.faceDescriptor && usuario.faceDescriptor.length === 128 ? '✅ Registrado' : '⚠️ No registrado' %>
+            </span>
+          </div>
+          <div class="bio-dash-stat">
+            <span class="stat-key">Login facial</span>
+            <span class="stat-val" id="facialToggleText">
+              <%= usuario.facialActivado ? '✅ Activado' : '⛔ Desactivado' %>
+            </span>
+          </div>
+        </div>
+
+        <div class="bio-dash-actions">
+          <button type="button" id="btnAbrirFace" class="dash-btn">
+            <%= usuario.faceDescriptor && usuario.faceDescriptor.length === 128 ? '🔄 Actualizar' : '📷 Registrar rostro' %>
+          </button>
+          <button type="button" id="btnEliminarFace" class="dash-btn dash-btn-sec" <%= usuario.faceDescriptor && usuario.faceDescriptor.length === 128 ? '' : 'disabled' %>>🗑️ Eliminar</button>
+        </div>
+
+        <div id="faceArea" class="bio-capture-area" style="display:none;">
+          <div class="cam-wrap-sm" style="position:relative;">
+            <video id="videoFace" autoplay muted playsinline></video>
+            <canvas id="overlayFace" style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:8px;"></canvas>
+            <canvas id="canvasFace" style="display:none;"></canvas>
+          </div>
+          <div class="dash-btn-group">
+            <button type="button" id="btnCapturarFace" class="dash-btn" style="display:none;">Capturar</button>
+            <button type="button" id="btnCancelarFace" class="dash-btn dash-btn-sec">Cancelar</button>
+          </div>
+          <p id="statusFace" class="dash-status"></p>
+        </div>
+      </div>
+
+      <!-- VOZ CARD -->
+      <div class="dash-card bio-dash-card">
+        <div class="bio-dash-head">
+          <div class="bio-dash-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </div>
+          <div>
+            <div class="card-label" style="margin:0;">Reconocimiento de Voz</div>
+            <p style="font-size:11px;color:var(--text-dim);margin:2px 0 0;">
+              <% if (usuario.voiceUpdatedAt) { %>Última actualización: <%= new Date(usuario.voiceUpdatedAt).toLocaleDateString('es-MX',{year:'numeric',month:'short',day:'numeric'}) %><% } else { %>No registrado aún<% } %>
+            </p>
+          </div>
+          <label class="dash-switch">
+            <input type="checkbox" id="toggleVoz" <%= usuario.vozActivado ? 'checked' : '' %>>
+            <span class="dash-slider"></span>
+          </label>
+        </div>
+
+        <div class="bio-dash-status">
+          <div class="bio-dash-stat">
+            <span class="stat-key">Estado</span>
+            <span class="stat-val" id="vozStatusText">
+              <%= (usuario.voiceDescriptors && usuario.voiceDescriptors.length >= 3) || (usuario.voiceDescriptor && usuario.voiceDescriptor.length >= 1000) ? '✅ Registrada (' + (usuario.voiceDescriptors ? usuario.voiceDescriptors.length + '/3' : '1') + ')' : '⚠️ No registrada' %>
+            </span>
+          </div>
+          <div class="bio-dash-stat">
+            <span class="stat-key">Login por voz</span>
+            <span class="stat-val" id="vozToggleText">
+              <%= usuario.vozActivado ? '✅ Activado' : '⛔ Desactivado' %>
+            </span>
+          </div>
+        </div>
+
+        <div class="bio-dash-phrase">
+          <span class="stat-key">Frase personal</span>
+          <div class="phrase-row">
+            <span class="phrase-text" id="vozPhraseDisplay"><%= usuario.vozPhrase ? '"' + usuario.vozPhrase + '"' : 'No definida' %></span>
+            <button type="button" id="btnEditPhrase" class="phrase-edit-btn" title="Cambiar frase">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+          </div>
+          <div id="phraseEditArea" style="display:none;margin-top:6px;">
+            <input type="text" id="phraseEditInput" class="phrase-input" value="<%= usuario.vozPhrase || '' %>" placeholder="Ej: Mi voz autoriza el acceso" minlength="10">
+            <div class="dash-btn-group" style="margin-top:4px;">
+              <button type="button" id="btnSavePhrase" class="dash-btn">Guardar frase</button>
+              <button type="button" id="btnCancelPhrase" class="dash-btn dash-btn-sec">Cancelar</button>
+            </div>
+            <p id="phraseEditStatus" class="dash-status"></p>
+          </div>
+        </div>
+
+        <div class="bio-dash-actions">
+          <button type="button" id="btnAbrirVoz" class="dash-btn">
+            <%= (usuario.voiceDescriptors && usuario.voiceDescriptors.length >= 3) || (usuario.voiceDescriptor && usuario.voiceDescriptor.length >= 1000) ? '🔄 Volver a grabar' : '🎤 Grabar voz' %>
+          </button>
+          <button type="button" id="btnEliminarVoz" class="dash-btn dash-btn-sec" <%= (usuario.voiceDescriptors && usuario.voiceDescriptors.length >= 3) || (usuario.voiceDescriptor && usuario.voiceDescriptor.length >= 1000) ? '' : 'disabled' %>>🗑️ Eliminar</button>
+        </div>
+
+        <div id="voiceArea" class="bio-capture-area" style="display:none;">
+          <div class="voice-phrase-tip" id="voicePhraseTip">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <span id="voicePhraseTipText">Di: <strong><%= usuario.vozPhrase ? '"' + usuario.vozPhrase + '"' : 'tu frase personal' %></strong></span>
+          </div>
+          <div id="voiceVisualizer" class="bio-voice-preview">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.4;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <span>Sin grabación</span>
+          </div>
+          <canvas id="waveformFace" class="bio-waveform-sm"></canvas>
+          <div class="dash-btn-group">
+            <button type="button" id="btnDetenerVoz" class="dash-btn" style="display:none;">⏹ Detener</button>
+            <button type="button" id="btnCancelarVoz" class="dash-btn dash-btn-sec">Cancelar</button>
+          </div>
+          <p id="statusVoice" class="dash-status"></p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+
+  <!-- === CERRAR SESIÓN === -->
+  <section class="dash-section logout-section">
+    <div class="logout-divider"></div>
+    <div class="logout-content">
+      <div class="logout-icon-wrap">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+      <h3 class="logout-title">Cerrar sesión</h3>
+      <p class="logout-desc">Sal de tu cuenta para proteger tus datos personales y biométricos.</p>
+      <a href="/auth/logout" class="logout-btn" onclick="return confirm('¿Cerrar sesión?')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Cerrar sesión
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="dash-toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script>
+function toast(msg, type) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "dash-toast show " + (type || "");
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => { t.className = "dash-toast"; }, 3000);
+}
+
+// ─── NAVBAR AVATAR REAL-TIME UPDATE ───
+function actualizarNavbar(fotoUrl) {
+  const img = document.getElementById("navAvatarImg");
+  const def = document.getElementById("navAvatarDefault");
+  if (img) {
+    img.src = fotoUrl;
+    img.style.display = "block";
+    if (def) def.style.display = "none";
+  } else {
+    const wrap = document.querySelector(".nav-avatar-link");
+    if (wrap && def) {
+      def.style.display = "none";
+      const newImg = document.createElement("img");
+      newImg.src = fotoUrl;
+      newImg.alt = "Foto";
+      newImg.className = "nav-avatar-img";
+      newImg.id = "navAvatarImg";
+      wrap.prepend(newImg);
+    }
+  }
+  // Update banner photo too
+  const bannerImg = document.getElementById("bannerPfpImg");
+  const bannerPlaceholder = document.getElementById("bannerPfpPlaceholder");
+  if (bannerImg) {
+    bannerImg.src = fotoUrl;
+    bannerImg.style.display = "block";
+    if (bannerPlaceholder) bannerPlaceholder.style.display = "none";
+  } else if (bannerPlaceholder) {
+    bannerPlaceholder.style.display = "none";
+    const parent = document.querySelector(".profile-banner-avatar");
+    if (parent) {
+      const newBanner = document.createElement("img");
+      newBanner.src = fotoUrl;
+      newBanner.alt = "Foto";
+      newBanner.className = "profile-banner-img";
+      newBanner.id = "bannerPfpImg";
+      newBanner.onerror = function(){ this.style.display='none'; document.getElementById('bannerPfpPlaceholder').style.display='flex'; };
+      parent.insertBefore(newBanner, bannerPlaceholder);
+    }
+  }
+}
+
+// ─── UPLOAD PHOTO VIA FETCH ───
+async function subirFoto(base64, callback) {
+  const st = document.getElementById("statusFoto");
+  st.textContent = "Subiendo...";
+  st.style.color = "#facc15";
+  try {
+    const res = await fetch("/perfil/foto", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imagen: base64 }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      st.textContent = "¡Foto actualizada! ✅";
+      st.style.color = "#22c55e";
+      actualizarNavbar(data.foto);
+      if (callback) callback(data.foto);
+    } else {
+      st.textContent = data.message;
+      st.style.color = "#ef4444";
+    }
+  } catch (err) {
+    st.textContent = "Error de conexión";
+    st.style.color = "#ef4444";
+  }
+}
+
+// ─── SHOW PREVIEW MODAL ───
+function showPreviewModal(dataUrl) {
+  const overlay = document.getElementById("pfpModalOverlay");
+  const img = document.getElementById("pfpModalPreview");
+  const st = document.getElementById("statusFoto");
+  img.src = dataUrl;
+  st.textContent = "";
+  overlay.style.display = "flex";
+  overlay._pendingDataUrl = dataUrl;
+}
+
+function closePreviewModal() {
+  document.getElementById("pfpModalOverlay").style.display = "none";
+  document.getElementById("pfpModalPreview").src = "";
+}
+
+// ─── Toggle email ───
+document.getElementById("btnVerEmail").addEventListener("click", function() {
+  const c = document.getElementById("emailCensurado"), f = document.getElementById("emailCompleto");
+  if (c.style.display !== "none") { c.style.display = "none"; f.style.display = "inline"; this.textContent = "Ocultar"; }
+  else { c.style.display = "inline"; f.style.display = "none"; this.textContent = "Ver"; }
+});
+
+// ============== PHOTO GALLERY (FILE PICKER) ==============
+let pfpStream = null;
+
+document.getElementById("btnPfpGallery").addEventListener("click", () => {
+  document.getElementById("pfpFileInput").click();
+});
+
+document.getElementById("pfpDropzone").addEventListener("click", () => {
+  document.getElementById("pfpFileInput").click();
+});
+
+document.getElementById("pfpFileInput").addEventListener("change", function(e) {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    showPreviewModal(ev.target.result);
+  };
+  reader.readAsDataURL(file);
+  this.value = "";
+});
+
+// Drag & Drop
+const dropzone = document.getElementById("pfpDropzone");
+dropzone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropzone.classList.add("pfp-dropzone-active");
+});
+dropzone.addEventListener("dragleave", () => {
+  dropzone.classList.remove("pfp-dropzone-active");
+});
+dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropzone.classList.remove("pfp-dropzone-active");
+  const file = e.dataTransfer.files[0];
+  if (!file || !file.type.startsWith("image/")) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    showPreviewModal(ev.target.result);
+  };
+  reader.readAsDataURL(file);
+});
+
+// ============== PHOTO CAMERA ==============
+document.getElementById("btnActivarCamaraPerfil").addEventListener("click", async () => {
+  document.getElementById("camaraPerfil").style.display = "block";
+  try {
+    pfpStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    document.getElementById("videoPerfil").srcObject = pfpStream;
+  } catch (err) {
+    toast("Error al acceder a la cámara: " + err.message, "error");
+    document.getElementById("camaraPerfil").style.display = "none";
+  }
+});
+document.getElementById("btnCancelarCamara").addEventListener("click", () => {
+  if (pfpStream) { pfpStream.getTracks().forEach(t => t.stop()); pfpStream = null; }
+  document.getElementById("camaraPerfil").style.display = "none";
+});
+document.getElementById("btnCapturarPerfil").addEventListener("click", () => {
+  const v = document.getElementById("videoPerfil"), c = document.getElementById("canvasPerfil");
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0);
+  const imgData = c.toDataURL("image/png");
+  if (pfpStream) { pfpStream.getTracks().forEach(t => t.stop()); pfpStream = null; }
+  document.getElementById("camaraPerfil").style.display = "none";
+  showPreviewModal(imgData);
+});
+
+// ============== PREVIEW MODAL ==============
+document.getElementById("pfpModalSave").addEventListener("click", async () => {
+  const dataUrl = document.getElementById("pfpModalOverlay")._pendingDataUrl;
+  if (!dataUrl) return;
+  const btn = document.getElementById("pfpModalSave");
+  btn.disabled = true;
+  btn.textContent = "Guardando...";
+  await subirFoto(dataUrl, (fotoUrl) => {
+    closePreviewModal();
+    // Update the preview image on the page
+    const existingImg = document.getElementById("pfpPreviewImg");
+    const placeholder = document.getElementById("pfpPreviewPlaceholder");
+    const deleteBtn = document.getElementById("btnPfpDelete");
+    if (existingImg) {
+      existingImg.src = fotoUrl;
+    } else if (placeholder) {
+      const newImg = document.createElement("img");
+      newImg.src = fotoUrl;
+      newImg.alt = "Foto";
+      newImg.className = "pfp-preview-img";
+      newImg.id = "pfpPreviewImg";
+      placeholder.parentNode.replaceChild(newImg, placeholder);
+    }
+    if (deleteBtn) deleteBtn.style.display = "inline-flex";
+    toast("Foto actualizada ✅", "success");
+  });
+  btn.disabled = false;
+  btn.textContent = "Guardar foto";
+});
+
+document.getElementById("pfpModalCancel").addEventListener("click", closePreviewModal);
+document.getElementById("pfpModalClose").addEventListener("click", closePreviewModal);
+document.getElementById("pfpModalOverlay").addEventListener("click", function(e) {
+  if (e.target === this) closePreviewModal();
+});
+
+// ============== DELETE PHOTO ==============
+const btnDelete = document.getElementById("btnPfpDelete");
+if (btnDelete) {
+  btnDelete.addEventListener("click", async () => {
+    if (!confirm("¿Eliminar foto de perfil?")) return;
+    try {
+      const res = await fetch("/perfil/foto", { method: "DELETE" });
+      const data = await res.json();
+      if (data.success) {
+        // Update preview to placeholder
+        const img = document.getElementById("pfpPreviewImg");
+        if (img) {
+          const ph = document.createElement("div");
+          ph.className = "pfp-preview-placeholder";
+          ph.id = "pfpPreviewPlaceholder";
+          ph.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+          img.parentNode.replaceChild(ph, img);
+        }
+        btnDelete.style.display = "none";
+        // Update navbar
+        const navImg = document.getElementById("navAvatarImg");
+        const navDef = document.getElementById("navAvatarDefault");
+        if (navImg) {
+          navImg.remove();
+          if (navDef) navDef.style.display = "flex";
+        }
+        toast("Foto eliminada", "");
+      } else {
+        toast(data.message, "error");
+      }
+    } catch (err) {
+      toast("Error de conexión", "error");
+    }
+  });
+}
+
+// ─── Change password ───
+document.getElementById("formCambiarPassword").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const sp = document.getElementById("statusPassword");
+  const pa = document.getElementById("passActual").value;
+  const pn = document.getElementById("passNueva").value;
+  const pc = document.getElementById("passConfirm").value;
+  if (pn.length < 8) { sp.textContent = "Mínimo 8 caracteres"; sp.style.color = "#ef4444"; return; }
+  if (pn !== pc) { sp.textContent = "No coinciden"; sp.style.color = "#ef4444"; return; }
+  const c = ["012","123","234","345","456","567","678","789","890"];
+  for (const s of c) { if (pn.includes(s)) { sp.textContent = "No puede tener números consecutivos"; sp.style.color = "#ef4444"; return; } }
+  if (!/\d/.test(pn)) { sp.textContent = "Debe contener al menos un número"; sp.style.color = "#ef4444"; return; }
+  sp.textContent = "Actualizando..."; sp.style.color = "#facc15";
+  try {
+    const res = await fetch("/perfil/cambiar-password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passwordActual: pa, passwordNueva: pn, confirmPassword: pc }) });
+    const data = await res.json();
+    sp.textContent = data.message; sp.style.color = data.success ? "#22c55e" : "#ef4444";
+    if (data.success) { document.getElementById("passActual").value = ""; document.getElementById("passNueva").value = ""; document.getElementById("passConfirm").value = ""; toast("Contraseña actualizada ✅", "success"); }
+  } catch (err) { sp.textContent = "Error de conexión"; sp.style.color = "#ef4444"; }
+});
+
+// ─── TOGGLE FACIAL ───
+document.getElementById("toggleFacial").addEventListener("change", async function() {
+  const activado = this.checked;
+  try {
+    const res = await fetch("/perfil/toggle-facial", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activado }) });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById("facialToggleText").textContent = activado ? "✅ Activado" : "⛔ Desactivado";
+      toast(activado ? "Login facial activado ✅" : "Login facial desactivado", activado ? "success" : "");
+    } else {
+      this.checked = !activado;
+      toast(data.message, "error");
+    }
+  } catch (err) { this.checked = !activado; toast("Error de conexión", "error"); }
+});
+
+// ─── TOGGLE VOZ ───
+document.getElementById("toggleVoz").addEventListener("change", async function() {
+  const activado = this.checked;
+  try {
+    const res = await fetch("/perfil/toggle-voz", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ activado }) });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById("vozToggleText").textContent = activado ? "✅ Activado" : "⛔ Desactivado";
+      toast(activado ? "Login por voz activado ✅" : "Login por voz desactivado", activado ? "success" : "");
+    } else {
+      this.checked = !activado;
+      toast(data.message, "error");
+    }
+  } catch (err) { this.checked = !activado; toast("Error de conexión", "error"); }
+});
+
+// ─── FACIAL CAPTURE ───
+let streamFace = null, faceInterval = null, faceDescriptor = null;
+const btnAbrirFace = document.getElementById("btnAbrirFace");
+const faceArea = document.getElementById("faceArea");
+const videoFace = document.getElementById("videoFace");
+const overlayFace = document.getElementById("overlayFace");
+const canvasFace = document.getElementById("canvasFace");
+const btnCapturarFace = document.getElementById("btnCapturarFace");
+const btnCancelarFace = document.getElementById("btnCancelarFace");
+const statusFace = document.getElementById("statusFace");
+
+btnAbrirFace.addEventListener("click", async () => {
+  faceArea.style.display = "block"; btnAbrirFace.disabled = true;
+  statusFace.textContent = "Cargando modelos..."; statusFace.style.color = "#facc15";
+  try {
+    await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
+    await faceapi.nets.faceLandmark68Net.loadFromUri('/models');
+    await faceapi.nets.faceRecognitionNet.loadFromUri('/models');
+    streamFace = await navigator.mediaDevices.getUserMedia({ video: true });
+    videoFace.srcObject = streamFace;
+    videoFace.addEventListener("loadedmetadata", () => {
+      overlayFace.width = videoFace.videoWidth; overlayFace.height = videoFace.videoHeight;
+      startFaceDetect();
+    }, { once: true });
+    btnCapturarFace.style.display = "inline-flex";
+    statusFace.textContent = "Buscando rostro..."; statusFace.style.color = "#facc15";
+  } catch (err) { statusFace.textContent = "Error: " + err.message; statusFace.style.color = "#ef4444"; }
+});
+
+function startFaceDetect() {
+  const ctx = overlayFace.getContext("2d");
+  faceInterval = setInterval(async () => {
+    if (videoFace.paused || videoFace.ended) return;
+    ctx.clearRect(0, 0, overlayFace.width, overlayFace.height);
+    const det = await faceapi.detectAllFaces(videoFace, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptors();
+    if (det.length > 0) {
+      const dims = { width: overlayFace.width, height: overlayFace.height };
+      const res = faceapi.resizeResults(det, dims);
+      faceapi.draw.drawDetections(overlayFace, res);
+      faceapi.draw.drawFaceLandmarks(overlayFace, res);
+      faceDescriptor = Array.from(det[0].descriptor);
+      statusFace.textContent = "Rostro detectado ✅ — Presiona Capturar";
+      statusFace.style.color = "#22c55e";
+    } else {
+      faceDescriptor = null;
+      statusFace.textContent = "No se detecta rostro";
+      statusFace.style.color = "#facc15";
+    }
+  }, 300);
+}
+
+btnCapturarFace.addEventListener("click", async () => {
+  if (!faceDescriptor) { statusFace.textContent = "No hay rostro"; statusFace.style.color = "#ef4444"; return; }
+  if (faceInterval) clearInterval(faceInterval);
+  btnCapturarFace.disabled = true; btnCapturarFace.textContent = "Guardando...";
+  try {
+    const res = await fetch("/perfil/face-descriptor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ descriptor: faceDescriptor }) });
+    const data = await res.json();
+    statusFace.textContent = data.message; statusFace.style.color = data.success ? "#22c55e" : "#ef4444";
+    if (data.success) {
+      document.getElementById("facialStatusText").textContent = "✅ Registrado";
+      document.getElementById("facialStatusText").className = "stat-val ok";
+      document.getElementById("btnAbrirFace").textContent = "🔄 Actualizar";
+      document.getElementById("btnEliminarFace").disabled = false;
+      toast("Rostro registrado correctamente ✅", "success");
+    }
+  } catch (err) { statusFace.textContent = "Error"; statusFace.style.color = "#ef4444"; }
+  if (streamFace) { streamFace.getTracks().forEach(t => t.stop()); streamFace = null; }
+  btnCapturarFace.disabled = false; btnCapturarFace.textContent = "Capturar";
+  faceArea.style.display = "none"; btnAbrirFace.disabled = false;
+});
+
+btnCancelarFace.addEventListener("click", () => {
+  if (faceInterval) clearInterval(faceInterval);
+  if (streamFace) { streamFace.getTracks().forEach(t => t.stop()); streamFace = null; }
+  faceArea.style.display = "none"; btnAbrirFace.disabled = false;
+  statusFace.textContent = "";
+  if (overlayFace.getContext) overlayFace.getContext("2d").clearRect(0, 0, overlayFace.width, overlayFace.height);
+});
+
+// ─── ELIMINAR FACIAL ───
+document.getElementById("btnEliminarFace").addEventListener("click", async () => {
+  if (!confirm("¿Eliminar datos faciales?")) return;
+  try {
+    const res = await fetch("/perfil/eliminar-facial", { method: "POST", headers: { "Content-Type": "application/json" } });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById("facialStatusText").textContent = "⚠️ No registrado";
+      document.getElementById("btnAbrirFace").textContent = "📷 Registrar rostro";
+      document.getElementById("btnEliminarFace").disabled = true;
+      document.getElementById("toggleFacial").checked = false;
+      document.getElementById("facialToggleText").textContent = "⛔ Desactivado";
+      toast("Rostro eliminado", "");
+    } else { toast(data.message, "error"); }
+  } catch (err) { toast("Error de conexión", "error"); }
+});
+
+// ─── PHRASE — single source of truth ───
+// Inicializada desde EJS al renderizar, pero se actualiza dinámicamente
+// en cada cambio. Toda validación y envío lee de esta variable.
+let fraseActual = '<%= usuario.vozPhrase ? usuario.vozPhrase.replace(/'/g, "\\'") : "" %>';
+
+document.getElementById("btnEditPhrase").addEventListener("click", () => {
+  document.getElementById("phraseEditInput").value = fraseActual;
+  document.getElementById("phraseEditArea").style.display = "block";
+  document.getElementById("phraseEditInput").focus();
+});
+document.getElementById("btnCancelPhrase").addEventListener("click", () => {
+  document.getElementById("phraseEditArea").style.display = "none";
+  document.getElementById("phraseEditStatus").textContent = "";
+});
+document.getElementById("btnSavePhrase").addEventListener("click", async () => {
+  const input = document.getElementById("phraseEditInput");
+  const phrase = input.value.trim();
+  if (phrase.length < 10) {
+    document.getElementById("phraseEditStatus").textContent = "❌ Mínimo 10 caracteres";
+    document.getElementById("phraseEditStatus").style.color = "#ef4444";
+    return;
+  }
+  try {
+    const r = await fetch("/perfil/voz-phrase", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phrase }) });
+    const d = await r.json();
+    if (d.success) {
+      fraseActual = d.phrase;  // ← ACTUALIZA la única fuente de verdad
+      document.getElementById("vozPhraseDisplay").textContent = '"' + fraseActual + '"';
+      document.getElementById("phraseEditArea").style.display = "none";
+      document.getElementById("phraseEditStatus").textContent = "";
+      document.getElementById("voicePhraseTipText").innerHTML = 'Di: <strong>"' + fraseActual + '"</strong>';
+      toast("Frase actualizada ✅", "success");
+    } else {
+      document.getElementById("phraseEditStatus").textContent = "❌ " + d.message;
+      document.getElementById("phraseEditStatus").style.color = "#ef4444";
+    }
+  } catch (err) {
+    document.getElementById("phraseEditStatus").textContent = "❌ Error de conexión";
+    document.getElementById("phraseEditStatus").style.color = "#ef4444";
+  }
+});
+
+// ─── VOICE CAPTURE V2 (Multi-sample + phrase enforcement) ───
+let streamVoice = null, audioCtx = null, voiceRecorder = null, voiceChunks = [];
+let recognitionPerfil = null, voiceTranscriptPerfil = "";
+const btnAbrirVoz = document.getElementById("btnAbrirVoz");
+const voiceArea = document.getElementById("voiceArea");
+const btnDetenerVoz = document.getElementById("btnDetenerVoz");
+const btnCancelarVoz = document.getElementById("btnCancelarVoz");
+const statusVoice = document.getElementById("statusVoice");
+const voiceVis = document.getElementById("voiceVisualizer");
+const waveCanvas = document.getElementById("waveformFace");
+
+btnAbrirVoz.addEventListener("click", async () => {
+  voiceArea.style.display = "block"; btnAbrirVoz.disabled = true;
+  voiceTranscriptPerfil = "";
+  try {
+    streamVoice = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Web Speech API for phrase verification
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      recognitionPerfil = new SpeechRec();
+      recognitionPerfil.lang = "es-MX";
+      recognitionPerfil.continuous = false;
+      recognitionPerfil.interimResults = false;
+      recognitionPerfil.maxAlternatives = 1;
+      recognitionPerfil.onresult = function (e) { voiceTranscriptPerfil = e.results[0][0].transcript; };
+      recognitionPerfil.onerror = function () { voiceTranscriptPerfil = ""; };
+      try { recognitionPerfil.start(); } catch (e) { voiceTranscriptPerfil = ""; }
+    }
+
+    voiceRecorder = new MediaRecorder(streamVoice);
+    voiceChunks = [];
+    voiceRecorder.ondataavailable = (e) => { if (e.data.size > 0) voiceChunks.push(e.data); };
+    voiceRecorder.onstop = async () => {
+      if (recognitionPerfil) { try { recognitionPerfil.stop(); } catch (e) {} }
+      const blob = new Blob(voiceChunks, { type: "audio/webm" });
+      const buf = await blob.arrayBuffer();
+      const audioBuf = await audioCtx.decodeAudioData(buf);
+      const pcm = audioBuf.getChannelData(0);
+      const target = 16000, step = Math.max(1, Math.floor(pcm.length / target));
+      const ds = [];
+      for (let i = 0; i < pcm.length && ds.length < target; i += step) ds.push(pcm[i]);
+      while (ds.length < target) ds.push(0);
+      const voicePCM = ds.slice(0, target);
+
+      // Verify phrase against the SINGLE source of truth (fraseActual)
+      if (fraseActual) {
+        if (!voiceTranscriptPerfil || voiceTranscriptPerfil.toLowerCase().trim() !== fraseActual.toLowerCase().trim()) {
+          statusVoice.textContent = "❌ La frase no coincide. Di exactamente: \"" + fraseActual + "\"";
+          statusVoice.style.color = "#ef4444";
+          if (streamVoice) { streamVoice.getTracks().forEach(t => t.stop()); streamVoice = null; }
+          if (audioCtx) { audioCtx.close(); audioCtx = null; }
+          btnDetenerVoz.style.display = "none";
+          btnAbrirVoz.disabled = false;
+          btnAbrirVoz.style.display = "inline-flex";
+          return;
+        }
+      }
+
+      waveCanvas.style.display = "block";
+      const ctx = waveCanvas.getContext("2d");
+      ctx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2; ctx.beginPath();
+      const st = Math.max(1, Math.floor(voicePCM.length / waveCanvas.width));
+      for (let i = 0; i < waveCanvas.width; i++) {
+        const val = voicePCM[i * st] || 0, y = waveCanvas.height / 2 + (val * waveCanvas.height * 0.4);
+        i === 0 ? ctx.moveTo(i, y) : ctx.lineTo(i, y);
+      }
+      ctx.stroke();
+      voiceVis.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span style="color:#22c55e;">Voz grabada (' + audioBuf.duration.toFixed(1) + 's)</span>';
+      try {
+        const res = await fetch("/perfil/voice-descriptor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ descriptor: voicePCM, phrase: fraseActual || undefined }) });
+        const data = await res.json();
+        statusVoice.textContent = data.message; statusVoice.style.color = data.success ? "#22c55e" : "#ef4444";
+        if (data.success) {
+          document.getElementById("vozStatusText").textContent = "✅ Registrada (" + (data.count || "?") + "/3)";
+          document.getElementById("btnAbrirVoz").textContent = data.completo ? "✅ Completado" : "🔄 Grabar otra (" + (data.count || "?") + "/3)";
+          document.getElementById("btnEliminarVoz").disabled = false;
+          if (data.completo) btnAbrirVoz.disabled = true;
+          if (data.phrase) {
+            fraseActual = data.phrase;
+            document.getElementById("vozPhraseDisplay").textContent = '"' + fraseActual + '"';
+            document.getElementById("voicePhraseTipText").innerHTML = 'Di: <strong>"' + fraseActual + '"</strong>';
+          }
+          toast(data.completo ? "✅ Voz registrada (3/3)" : "✅ Grabación " + data.count + "/3", "success");
+        }
+      } catch (err) { statusVoice.textContent = "Error"; statusVoice.style.color = "#ef4444"; }
+      if (streamVoice) { streamVoice.getTracks().forEach(t => t.stop()); streamVoice = null; }
+      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+      btnDetenerVoz.style.display = "none";
+    };
+    voiceRecorder.start();
+    btnDetenerVoz.style.display = "inline-flex";
+    btnAbrirVoz.style.display = "none";
+    statusVoice.textContent = "🎤 Grabando... di la frase"; statusVoice.style.color = "#ef4444";
+    setTimeout(() => { if (voiceRecorder && voiceRecorder.state === "recording") voiceRecorder.stop(); }, 3500);
+  } catch (err) { statusVoice.textContent = "Error: " + err.message; statusVoice.style.color = "#ef4444"; }
+});
+btnDetenerVoz.addEventListener("click", () => { if (voiceRecorder && voiceRecorder.state === "recording") voiceRecorder.stop(); });
+btnCancelarVoz.addEventListener("click", () => {
+  if (recognitionPerfil) { try { recognitionPerfil.stop(); } catch (e) {} recognitionPerfil = null; }
+  if (voiceRecorder && voiceRecorder.state === "recording") voiceRecorder.stop();
+  if (streamVoice) { streamVoice.getTracks().forEach(t => t.stop()); streamVoice = null; }
+  if (audioCtx) { audioCtx.close(); audioCtx = null; }
+  voiceArea.style.display = "none"; btnAbrirVoz.disabled = false; btnAbrirVoz.style.display = "inline-flex";
+  voiceVis.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.4;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg><span>Sin grabación</span>';
+  waveCanvas.style.display = "none"; statusVoice.textContent = "";
+});
+
+// ─── ELIMINAR VOZ ───
+document.getElementById("btnEliminarVoz").addEventListener("click", async () => {
+  if (!confirm("¿Eliminar datos de voz?")) return;
+  try {
+    const res = await fetch("/perfil/eliminar-voz", { method: "POST", headers: { "Content-Type": "application/json" } });
+    const data = await res.json();
+    if (data.success) {
+      fraseActual = "";
+      document.getElementById("vozPhraseDisplay").textContent = "No definida";
+      document.getElementById("voicePhraseTipText").innerHTML = 'Di: <strong>tu frase personal</strong>';
+      document.getElementById("vozStatusText").textContent = "⚠️ No registrada";
+      document.getElementById("btnAbrirVoz").textContent = "🎤 Grabar voz";
+      document.getElementById("btnEliminarVoz").disabled = true;
+      document.getElementById("toggleVoz").checked = false;
+      document.getElementById("vozToggleText").textContent = "⛔ Desactivado";
+      toast("Voz eliminada", "");
+    } else { toast(data.message, "error"); }
+  } catch (err) { toast("Error de conexión", "error"); }
+});
+
+</script>
+
+<style>
+.perfil-dash { max-width:1100px;margin:0 auto; }
+.dash-header { text-align:center;margin-bottom:24px; }
+.dash-sub { color:var(--text-dim);font-size:13px;margin-top:-10px; }
+.dash-section { margin-bottom:28px; }
+.section-head { display:flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--accent);font-family:'Oswald',sans-serif;font-size:17px;border-bottom:1px solid rgba(255,255,255,0.05);padding-bottom:10px; }
+.dash-grid-3 { display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px; }
+.dash-grid-2 { display:grid;grid-template-columns:1fr 1fr;gap:14px; }
+.dash-card { background:rgba(17,17,17,0.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.05); }
+.card-label { font-family:'Oswald',sans-serif;font-size:14px;color:var(--accent);margin-bottom:10px; }
+.photo-area { text-align:center;margin-bottom:10px; }
+.photo-preview { width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--primary); }
+.photo-placeholder { width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,0.04);border:2px dashed rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;margin:0 auto;color:#6b7280; }
+.info-grid { display:flex;flex-direction:column;gap:4px; }
+.info-row { display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:13px; }
+.info-key { color:var(--text-dim); }
+.info-val { color:var(--text);font-weight:500;text-align:right; }
+.role-tag { font-size:10px;padding:1px 8px;border-radius:20px;font-weight:600;text-transform:uppercase; }
+.role-tag.admin { background:rgba(220,38,38,0.15);color:#ff4d4d; }
+.role-tag.cliente { background:rgba(201,166,107,0.12);color:#c9a66b; }
+.dash-form { display:flex;flex-direction:column;gap:8px; }
+.dash-form input { width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.3);color:white;font-size:13px;outline:none; }
+.dash-form input:focus { border-color:var(--accent);box-shadow:0 0 0 2px rgba(220,38,38,0.1); }
+.dash-btn { padding:7px 16px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--accent),var(--primary));color:white;font-size:12px;font-weight:600;cursor:pointer;transition:0.3s;font-family:'Inter',sans-serif;white-space:nowrap; }
+.dash-btn:hover { transform:scale(1.04);box-shadow:0 4px 15px rgba(220,38,38,0.25); }
+.dash-btn:disabled { opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none; }
+.dash-btn-sec { background:rgba(255,255,255,0.06) !important;color:var(--text-dim) !important; }
+.dash-btn-sec:hover { background:rgba(255,255,255,0.1) !important;box-shadow:none !important;transform:none !important; }
+.dash-btn-tiny { font-size:10px;padding:1px 6px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:4px;cursor:pointer;color:var(--text-dim);margin-left:4px; }
+.dash-btn-group { display:flex;gap:6px;margin-top:6px;flex-wrap:wrap; }
+.dash-status { margin-top:6px;font-size:11px;color:#9ca3af;min-height:16px; }
+
+/* CAMERA BOX */
+.cam-box { margin-top:10px; }
+.cam-wrap-sm { border-radius:8px;overflow:hidden;background:#000;margin-bottom:6px; }
+.cam-wrap-sm video { width:100%;height:auto;display:block;border-radius:8px; }
+
+/* BIOMETRIC DASHBOARD CARDS */
+.bio-dash-card { position:relative; }
+.bio-dash-head { display:flex;align-items:flex-start;gap:10px;margin-bottom:12px; }
+.bio-dash-icon { width:38px;height:38px;border-radius:10px;background:rgba(220,38,38,0.1);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0; }
+.bio-dash-head > div { flex:1; }
+.bio-dash-status { display:flex;gap:8px;margin-bottom:12px; }
+.bio-dash-stat { flex:1;background:rgba(0,0,0,0.25);border-radius:8px;padding:7px 10px; }
+.stat-key { display:block;font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:1px; }
+.stat-val { font-size:12px;font-weight:600;color:var(--text); }
+.stat-val.ok { color:#22c55e; }
+.bio-dash-actions { display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px; }
+.bio-dash-phrase { padding:6px 10px;background:rgba(0,0,0,0.15);border-radius:8px;margin:8px 0; }
+.bio-dash-phrase .stat-key { font-size:10px;text-transform:uppercase;letter-spacing:0.5px; }
+.phrase-row { display:flex;align-items:center;gap:6px;margin-top:2px; }
+.phrase-text { font-size:12px;color:var(--accent);font-weight:600; }
+.phrase-edit-btn { background:none;border:none;color:var(--text-dim);cursor:pointer;padding:3px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;transition:0.2s; }
+.phrase-edit-btn:hover { background:rgba(255,255,255,0.06);color:var(--text); }
+.phrase-input { width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.4);color:white;font-size:12px;outline:none;transition:0.3s;box-sizing:border-box;font-family:'Inter',sans-serif; }
+.phrase-input:focus { border-color:var(--accent);box-shadow:0 0 0 3px rgba(220,38,38,0.15); }
+.voice-phrase-tip { display:flex;align-items:center;gap:6px;padding:6px 10px;margin-bottom:8px;background:rgba(220,38,38,0.06);border-radius:8px;border:1px solid rgba(220,38,38,0.1);font-size:11px;color:var(--text-dim); }
+.voice-phrase-tip svg { color:var(--accent);flex-shrink:0; }
+.voice-phrase-tip strong { color:var(--accent); }
+.bio-capture-area { margin-top:12px;padding:12px;background:rgba(0,0,0,0.2);border-radius:10px;border:1px solid rgba(255,255,255,0.04); }
+.bio-voice-preview { border-radius:8px;border:1px dashed rgba(255,255,255,0.08);padding:10px;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#6b7280;margin-bottom:6px; }
+.bio-waveform-sm { width:100%;height:40px;border-radius:6px;display:none;background:rgba(0,0,0,0.3);margin-bottom:6px; }
+
+/* DASHBOARD SWITCH V2 - Premium iOS-style */
+.dash-switch { position:relative;display:inline-block;width:40px;height:22px;flex-shrink:0;margin-top:2px; }
+.dash-switch input { opacity:0;width:0;height:0; }
+.dash-slider { position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,0.08);transition:background 0.35s cubic-bezier(0.4,0,0.2,1),box-shadow 0.35s ease;border-radius:22px;box-shadow:inset 0 1px 3px rgba(0,0,0,0.3); }
+.dash-slider::before { content:"";position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:white;transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,0.3),0 0 0 1px rgba(0,0,0,0.05); }
+.dash-switch input:checked + .dash-slider { background:var(--accent);box-shadow:inset 0 1px 3px rgba(0,0,0,0.3),0 0 16px rgba(220,38,38,0.35); }
+.dash-switch input:checked + .dash-slider::before { transform:translateX(18px);box-shadow:0 1px 4px rgba(0,0,0,0.2),0 0 6px rgba(220,38,38,0.15); }
+.dash-switch:hover .dash-slider { background:rgba(255,255,255,0.12); }
+.dash-switch input:focus-visible + .dash-slider { outline:2px solid var(--accent);outline-offset:2px; }
+/* Skeleton loading for switch */
+.dash-slider.loading { pointer-events:none;animation:dashPulse 1.2s ease-in-out infinite; }
+@keyframes dashPulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+/* TOAST */
+.dash-toast { position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:12px;background:rgba(17,17,17,0.95);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.08);color:var(--text);font-size:13px;font-weight:500;box-shadow:0 10px 40px rgba(0,0,0,0.5);transform:translateY(20px);opacity:0;transition:all 0.4s ease;z-index:9999;pointer-events:none; }
+.dash-toast.show { transform:translateY(0);opacity:1; }
+.dash-toast.success { border-left:3px solid #22c55e; }
+.dash-toast.error { border-left:3px solid #ef4444; }
+
+/* PFP PREVIEW (Premium) */
+.pfp-preview-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  cursor: pointer;
+  overflow: hidden;
+  border: 3px solid var(--primary);
+  box-shadow: 0 0 20px rgba(220,38,38,0.2);
+  transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+
+.pfp-preview-wrap:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 30px rgba(220,38,38,0.4);
+  transform: scale(1.03);
+}
+
+.pfp-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pfp-preview-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--primary), #1a1a2e);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.5);
+}
+
+.pfp-preview-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pfp-preview-overlay svg { opacity: 0.8; }
+
+.pfp-preview-wrap:hover .pfp-preview-overlay {
+  opacity: 1;
+}
+
+/* PFP ACTIONS */
+.pfp-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.pfp-actions .dash-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  padding: 6px 12px;
+}
+
+/* DRAG & DROP ZONE */
+.pfp-dropzone {
+  border: 2px dashed rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 18px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: var(--text-dim);
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.pfp-dropzone:hover,
+.pfp-dropzone-active {
+  border-color: var(--accent);
+  background: rgba(220,38,38,0.05);
+  color: var(--text);
+}
+
+.pfp-dropzone svg { opacity: 0.4; transition: 0.3s; }
+.pfp-dropzone:hover svg { opacity: 0.8; }
+
+/* PREVIEW MODAL */
+.pfp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: pfpFadeIn 0.25s ease;
+}
+
+.pfp-modal {
+  background: rgba(17,17,17,0.96);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 24px;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  animation: pfpSlideUp 0.3s ease;
+}
+
+.pfp-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 18px;
+  color: var(--text);
+  letter-spacing: 0.5px;
+}
+
+.pfp-modal-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0 4px;
+  transition: 0.2s;
+}
+
+.pfp-modal-close:hover { color: white; }
+
+.pfp-modal-body {
+  margin-bottom: 16px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  text-align: center;
+}
+
+.pfp-modal-body img {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.pfp-modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+@keyframes pfpFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pfpSlideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ══════════════════════════════
+   SOCIAL BANNER
+   ══════════════════════════════ */
+.profile-banner {
+  position: relative;
+  background: linear-gradient(135deg, #1a0000, #2d0a0a, #1a1a2e);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  min-height: 200px;
+  border: 1px solid rgba(255,255,255,0.04);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+.profile-banner-bg {
+  position: absolute;
+  inset: 0;
+}
+
+.profile-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.6));
+}
+
+.profile-banner-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+}
+
+.profile-banner-content {
+  position: relative;
+  z-index: 2;
+  padding: 30px 28px 20px;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  min-height: 200px;
+}
+
+.profile-banner-avatar {
+  position: relative;
+  flex-shrink: 0;
+  margin-bottom: -30px;
+}
+
+.profile-banner-img {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--card);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: var(--card);
+}
+
+.profile-banner-img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 40px rgba(220,38,38,0.3);
+}
+
+.profile-banner-placeholder {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #1a1a2e);
+  border: 4px solid var(--card);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.5);
+}
+
+.profile-banner-online {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 3px solid var(--card);
+  box-shadow: 0 0 10px rgba(34,197,94,0.4);
+  animation: avatarPulse 2s ease-in-out infinite;
+}
+
+.profile-banner-info {
+  flex: 1;
+  padding-bottom: 8px;
+}
+
+.profile-banner-name {
+  font-family: 'Oswald', sans-serif;
+  font-size: 28px;
+  color: white;
+  margin: 0;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.profile-banner-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.role-banner {
+  font-size: 11px !important;
+  padding: 2px 12px !important;
+  letter-spacing: 0.5px;
+}
+
+.profile-banner-date {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+}
+
+/* ══════════════════════════════
+   STATS
+   ══════════════════════════════ */
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.profile-stat-card {
+  background: rgba(17,17,17,0.4);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+.profile-stat-card:hover {
+  transform: translateY(-3px);
+  background: rgba(17,17,17,0.6);
+  border-color: rgba(255,255,255,0.07);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+.profile-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profile-stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.profile-stat-num {
+  font-family: 'Oswald', sans-serif;
+  font-size: 20px;
+  color: white;
+  line-height: 1;
+}
+
+.profile-stat-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+
+/* ══════════════════════════════
+   LOGOUT SECTION
+   ══════════════════════════════ */
+.logout-section {
+  margin-top: 40px !important;
+}
+
+.logout-divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(239,68,68,0.15), transparent);
+  margin-bottom: 24px;
+}
+
+.logout-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.logout-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(239,68,68,0.06);
+  border: 1px solid rgba(239,68,68,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(239,68,68,0.5);
+  margin-bottom: 12px;
+  transition: all 0.3s;
+}
+
+.logout-content:hover .logout-icon-wrap {
+  background: rgba(239,68,68,0.1);
+  color: #ef4444;
+  transform: scale(1.05);
+}
+
+.logout-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: 20px;
+  color: var(--text);
+  margin: 0 0 4px;
+  letter-spacing: 0.5px;
+}
+
+.logout-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin: 0 0 16px;
+  max-width: 300px;
+}
+
+.logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 28px;
+  border-radius: 12px;
+  border: 1px solid rgba(239,68,68,0.15);
+  background: rgba(239,68,68,0.04);
+  backdrop-filter: blur(10px);
+  color: #ef4444;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+  font-family: 'Inter', sans-serif;
+}
+
+.logout-btn:hover {
+  background: rgba(239,68,68,0.1);
+  border-color: rgba(239,68,68,0.3);
+  box-shadow: 0 0 25px rgba(239,68,68,0.15), 0 4px 20px rgba(239,68,68,0.08);
+  transform: translateY(-2px);
+}
+
+.logout-btn svg {
+  transition: 0.3s;
+}
+
+.logout-btn:hover svg {
+  transform: translateX(3px);
+}
+
+@keyframes avatarPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(34,197,94,0.3); }
+  50% { box-shadow: 0 0 20px rgba(34,197,94,0.6), 0 0 40px rgba(34,197,94,0.15); }
+}
+
+.msg-animated { padding:10px 14px;border-radius:10px;margin-bottom:16px;font-size:13px;text-align:center;animation:fadeMsg 0.4s ease; }
+.msg-animated.success { background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.15);color:#22c55e; }
+.msg-animated.error { background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);color:#ef4444; }
+@keyframes fadeMsg { 0%{opacity:0;transform:translateY(-5px);} 100%{opacity:1;transform:translateY(0);} }
+
+/* ─── EMPTY STATES ─── */
+.empty-state { display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center;gap:8px; }
+.empty-state svg { opacity:0.25; }
+.empty-state-title { font-size:14px;font-weight:600;color:var(--text-dim); }
+.empty-state-desc { font-size:11px;color:rgba(255,255,255,0.25);max-width:220px; }
+.empty-state-cta { margin-top:4px; }
+
+/* ─── ERROR SHAKE ─── */
+.shake { animation:shake 0.5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake { 0%,100%{transform:translateX(0)} 10%,30%,50%,70%,90%{transform:translateX(-4px)} 20%,40%,60%,80%{transform:translateX(4px)} }
+.input-error { border-color:#ef4444 !important;box-shadow:0 0 0 2px rgba(239,68,68,0.15) !important;animation:shake 0.5s cubic-bezier(.36,.07,.19,.97); }
+
+/* ─── GLASSMORPHISM V2 ─── */
+.glass-v2 { background:rgba(17,17,17,0.35);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.04);box-shadow:0 8px 32px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.02); }
+
+/* ─── SKELETON ─── */
+.skeleton { background:linear-gradient(90deg,var(--border) 25%,rgba(255,255,255,0.04) 50%,var(--border) 75%);background-size:200% 100%;animation:skeletonShine 1.5s ease-in-out infinite;border-radius:8px; }
+@keyframes skeletonShine { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ─── MOBILE TOUCH IMPROVEMENTS ─── */
+@media(max-width:768px){
+  .pfp-actions button, .dash-btn, .bio-btn, .logout-btn { min-height:44px; }
+  .pfp-dropzone { padding:24px 12px; }
+  .dash-toast { bottom:16px;right:16px;left:16px;text-align:center; }
+  .pfp-modal { width:95%;padding:18px; }
+  .bio-capture-area { padding:16px 12px; }
+  .cam-wrap-sm video { border-radius:6px; }
+}
+@media(max-width:900px){ .dash-grid-3{grid-template-columns:1fr 1fr;} .dash-grid-2{grid-template-columns:1fr;} .profile-stats{grid-template-columns:repeat(2,1fr);} }
+@media(max-width:600px){ .dash-grid-3{grid-template-columns:1fr;} .bio-dash-status{flex-direction:column;} .profile-banner-content{flex-direction:column;align-items:center;text-align:center;padding:20px 16px 16px;} .profile-banner-avatar{margin-bottom:-20px;} .profile-banner-name{font-size:22px;} .profile-banner-meta{justify-content:center;} .profile-stats{grid-template-columns:1fr 1fr;} }
+</style>

@@ -1,0 +1,40 @@
+<% var titulo = 'Tienda'; %>
+
+<div style="margin-bottom:30px;display:flex;justify-content:space-between;align-items:center;">
+  <h2>Tienda <span>BazarZaZ</span></h2>
+  <span style="color:var(--text-dim);font-size:14px;"><%= productos.length %> productos</span>
+</div>
+
+<% if (locals.mensaje) { %>
+  <div class="<%= mensaje.type %>"><%= mensaje.text %></div>
+<% } %>
+
+<% if (productos && productos.length > 0) { %>
+  <div class="grid">
+    <% productos.forEach(function(p) { %>
+      <div class="card">
+        <a href="/productos/<%= p._id %>">
+          <img src="<%= p.imagen %>" alt="<%= p.nombre %>" loading="lazy">
+        </a>
+        <div class="card-body">
+          <h3><a href="/productos/<%= p._id %>" style="color:white;text-decoration:none;"><%= p.nombre %></a></h3>
+          <p style="color:#9ca3af;font-size:14px;"><%= p.descripcion.length > 80 ? p.descripcion.substring(0, 80) + '...' : p.descripcion %></p>
+          <p class="precio">$<%= p.precio.toFixed(2) %></p>
+          <% if (p.stock > 0) { %>
+            <form action="/carrito/add/<%= p._id %>" method="POST" style="display:inline;">
+              <input type="hidden" name="cantidad" value="1">
+              <button type="submit" style="background:linear-gradient(135deg,#dc2626,#7f1d1d);border:none;color:white;padding:8px 16px;border-radius:8px;cursor:pointer;">Agregar</button>
+            </form>
+          <% } else { %>
+            <span style="color:#ef4444;">Agotado</span>
+          <% } %>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } else { %>
+  <div class="empty">
+    <p>No hay productos disponibles.</p>
+    <p style="font-size:14px;">Vuelve pronto, estamos surtiendo el bazar.</p>
+  </div>
+<% } %>

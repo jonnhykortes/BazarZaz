@@ -1,0 +1,548 @@
+<% var titulo = 'Iniciar Sesion'; %>
+
+<div class="login-premium">
+  <div class="login-glow"></div>
+  <div class="login-card">
+
+    <div class="login-header">
+      <div class="login-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h2>Bienvenido <span>de vuelta</span></h2>
+      <p class="login-sub">Accede con tu método preferido</p>
+    </div>
+
+    <% if (locals.mensaje) { %>
+      <div class="msg-animated <%= mensaje.type %>"><%= mensaje.text %></div>
+    <% } %>
+
+    <!-- TABS -->
+    <div class="login-tabs">
+      <button type="button" class="tab-btn active" data-tab="password">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Contraseña
+      </button>
+      <button type="button" class="tab-btn" data-tab="facial">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Facial
+      </button>
+      <button type="button" class="tab-btn" data-tab="voz">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        Voz
+      </button>
+    </div>
+
+    <!-- TAB: PASSWORD -->
+    <div class="login-tab-content active" id="tab-password">
+      <form id="formPasswordLogin">
+        <div class="input-g">
+          <input type="email" id="emailPass" placeholder="Correo electrónico" required>
+        </div>
+        <div class="input-g password-box">
+          <input type="password" id="loginPass" placeholder="Contraseña" required>
+          <button type="button" class="toggle-pass" onclick="togglePass('loginPass',this)">Mostrar</button>
+        </div>
+        <button type="submit" class="btn-login">
+          <span>Ingresar</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        </button>
+      </form>
+      <div id="statusPass" class="status-bar"></div>
+    </div>
+
+    <!-- TAB: FACIAL -->
+    <div class="login-tab-content" id="tab-facial">
+      <div class="bio-login-box">
+        <div class="cam-container" id="facialCamContainer">
+          <video id="videoLoginFacial" autoplay muted playsinline></video>
+          <canvas id="overlayLoginFacial"></canvas>
+          <canvas id="canvasLoginFacial" style="display:none;"></canvas>
+          <div class="cam-status" id="facialCamStatus">
+            <div class="status-dot" id="facialDot"></div>
+            <span id="facialStatusText">Presiona iniciar para activar la cámara</span>
+          </div>
+        </div>
+        <div class="bio-result" id="facialResult" style="display:none;"></div>
+        <div class="bio-actions-center">
+          <button type="button" id="btnIniciarFacial" class="btn-login">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Iniciar reconocimiento facial
+          </button>
+          <button type="button" id="btnReintentarFacial" class="btn-login btn-sec" style="display:none;">Reintentar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: VOZ -->
+    <div class="login-tab-content" id="tab-voz">
+      <div class="bio-login-box">
+        <div class="input-g" style="margin-bottom:12px;">
+          <input type="email" id="emailVoz" placeholder="Correo electrónico" required>
+        </div>
+        <div class="voice-phrase-banner" id="voicePhraseBanner">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          <span id="voicePhraseText">Ingresa tu correo para ver la frase</span>
+        </div>
+        <div class="voice-visual-container">
+          <div class="voice-visualizer" id="voiceVisualizerLogin">
+            <div class="voice-icon-big">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </div>
+            <p class="voice-hint" id="voiceHintLogin">Presiona grabar y di la frase</p>
+          </div>
+          <canvas id="waveformLogin" class="waveform-canvas"></canvas>
+        </div>
+        <div class="bio-result" id="vozResult" style="display:none;"></div>
+        <div class="bio-actions-center">
+          <button type="button" id="btnGrabarVozLogin" class="btn-login">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            Grabar y verificar
+          </button>
+          <button type="button" id="btnReintentarVozLogin" class="btn-login btn-sec" style="display:none;">Reintentar</button>
+        </div>
+        <div id="statusVoz" class="status-bar"></div>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      <p>¿No tienes cuenta? <a href="/auth/register">Crear cuenta</a></p>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script>
+function togglePass(id, btn) {
+  const i = document.getElementById(id);
+  i.type = i.type === 'password' ? 'text' : 'password';
+  btn.textContent = i.type === 'password' ? 'Mostrar' : 'Ocultar';
+}
+
+// ─── TAB SWITCHING ───
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.login-tab-content').forEach(c => { c.classList.remove('active'); c.style.display = ''; });
+    this.classList.add('active');
+    const tab = document.getElementById('tab-' + this.dataset.tab);
+    tab.classList.add('active');
+    stopFacialLogin();
+    stopVoiceLogin();
+  });
+});
+
+// ─── PASSWORD LOGIN ───
+document.getElementById("formPasswordLogin").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const sp = document.getElementById("statusPass");
+  const email = document.getElementById("emailPass").value;
+  const password = document.getElementById("loginPass").value;
+  sp.className = "status-bar loading";
+  sp.textContent = "Verificando credenciales...";
+  try {
+    const res = await fetch("/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (data.success) {
+      sp.className = "status-bar success";
+      sp.textContent = "¡Acceso concedido! Redirigiendo...";
+      setTimeout(() => window.location.href = data.redirect, 600);
+    } else {
+      sp.className = "status-bar error";
+      sp.textContent = data.message || "Credenciales inválidas";
+    }
+  } catch (err) { sp.className = "status-bar error"; sp.textContent = "Error de conexión"; }
+});
+
+// ─── FACIAL LOGIN ───
+let streamFacialLogin = null, facialIntervalLogin = null, facialDescriptorLogin = null;
+const videoFL = document.getElementById("videoLoginFacial");
+const overlayFL = document.getElementById("overlayLoginFacial");
+const btnFL = document.getElementById("btnIniciarFacial");
+const btnRF = document.getElementById("btnReintentarFacial");
+const facialStatusText = document.getElementById("facialStatusText");
+const facialDot = document.getElementById("facialDot");
+const facialResult = document.getElementById("facialResult");
+const facialCamContainer = document.getElementById("facialCamContainer");
+let facialProcessing = false;
+let facialCooldown = false;
+
+btnFL.addEventListener("click", async () => {
+  if (facialCooldown) return;
+  btnFL.disabled = true; btnFL.innerHTML = '<div class="spinner"></div> Cargando...';
+  facialStatusText.textContent = "Inicializando cámara...";
+  facialDot.className = "status-dot yellow";
+  try {
+    await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
+    await faceapi.nets.faceLandmark68Net.loadFromUri('/models');
+    await faceapi.nets.faceRecognitionNet.loadFromUri('/models');
+    streamFacialLogin = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    videoFL.srcObject = streamFacialLogin;
+    videoFL.style.display = "block";
+    btnFL.style.display = "none";
+    btnRF.style.display = "none";
+    facialResult.style.display = "none";
+    videoFL.addEventListener("loadedmetadata", () => {
+      overlayFL.width = videoFL.videoWidth; overlayFL.height = videoFL.videoHeight;
+      overlayFL.style.display = "block";
+      startFacialDetectionLogin();
+    }, { once: true });
+    facialStatusText.textContent = "Buscando rostro...";
+    facialDot.className = "status-dot yellow";
+  } catch (err) {
+    facialStatusText.textContent = "Error: " + err.message;
+    facialDot.className = "status-dot red";
+    btnFL.disabled = false;
+    btnFL.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Iniciar reconocimiento facial';
+  }
+});
+
+function startFacialDetectionLogin() {
+  const ctx = overlayFL.getContext("2d");
+  facialIntervalLogin = setInterval(async () => {
+    if (videoFL.paused || videoFL.ended || facialProcessing) return;
+    ctx.clearRect(0, 0, overlayFL.width, overlayFL.height);
+    try {
+      const det = await faceapi.detectAllFaces(videoFL, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptors();
+      if (det.length > 0) {
+        const dims = { width: overlayFL.width, height: overlayFL.height };
+        const res = faceapi.resizeResults(det, dims);
+        faceapi.draw.drawDetections(overlayFL, res);
+        faceapi.draw.drawFaceLandmarks(overlayFL, res);
+        facialDescriptorLogin = Array.from(det[0].descriptor);
+        facialStatusText.textContent = "Rostro detectado ✅ Verificando...";
+        facialDot.className = "status-dot green";
+        facialProcessing = true;
+        await performFacialLogin();
+      } else {
+        facialDescriptorLogin = null;
+        facialStatusText.textContent = "Coloca tu rostro frente a la cámara";
+        facialDot.className = "status-dot yellow";
+      }
+    } catch (e) {
+      console.error("Facial detection error:", e);
+    }
+  }, 400);
+}
+
+async function performFacialLogin() {
+  try {
+    const res = await fetch("/auth/login-facial", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ descriptor: facialDescriptorLogin })
+    });
+    const data = await res.json();
+    if (data.success) {
+      facialStatusText.textContent = "¡Bienvenido " + data.nombre + "!";
+      facialDot.className = "status-dot green";
+      if (facialIntervalLogin) clearInterval(facialIntervalLogin);
+      facialResult.innerHTML = '<div class="bio-result-success"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Acceso concedido</span></div>';
+      facialResult.style.display = "block";
+      setTimeout(() => window.location.href = data.redirect, 800);
+    } else {
+      facialStatusText.textContent = data.message || "No se reconoció tu rostro";
+      facialDot.className = "status-dot red";
+      facialResult.innerHTML = '<div class="bio-result-error"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span>' + (data.message || "Rostro no reconocido") + '</span></div>';
+      facialResult.style.display = "block";
+      facialProcessing = false;
+      facialCooldown = true;
+      setTimeout(() => { facialCooldown = false; }, 3000);
+      btnRF.style.display = "inline-flex";
+    }
+  } catch (err) {
+    facialStatusText.textContent = "Error de conexión";
+    facialDot.className = "status-dot red";
+    facialProcessing = false;
+  }
+}
+
+btnRF.addEventListener("click", () => {
+  facialResult.style.display = "none";
+  btnRF.style.display = "none";
+  facialProcessing = false;
+  if (!streamFacialLogin || !videoFL.srcObject) {
+    btnFL.style.display = "inline-flex";
+    return;
+  }
+  facialStatusText.textContent = "Buscando rostro...";
+  facialDot.className = "status-dot yellow";
+  startFacialDetectionLogin();
+});
+
+function stopFacialLogin() {
+  if (facialIntervalLogin) { clearInterval(facialIntervalLogin); facialIntervalLogin = null; }
+  if (streamFacialLogin) { streamFacialLogin.getTracks().forEach(t => t.stop()); streamFacialLogin = null; }
+  videoFL.style.display = "none";
+  overlayFL.style.display = "none";
+  btnFL.style.display = "inline-flex";
+  btnFL.disabled = false;
+  btnFL.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Iniciar reconocimiento facial';
+  btnRF.style.display = "none";
+  facialResult.style.display = "none";
+  facialStatusText.textContent = "Presiona iniciar para activar la cámara";
+  facialDot.className = "status-dot";
+  facialProcessing = false;
+  facialCooldown = false;
+}
+
+// ─── VOICE LOGIN V2 (Web Speech API + MFCC-DTW) ───
+let streamVozLogin = null, audioCtxLogin = null, voiceRecorderLogin = null, voiceChunksLogin = [];
+let recognitionLogin = null, voiceTranscriptLogin = "";
+const btnGVL = document.getElementById("btnGrabarVozLogin");
+const btnRVL = document.getElementById("btnReintentarVozLogin");
+const statusVL = document.getElementById("statusVoz");
+const voiceVisL = document.getElementById("voiceVisualizerLogin");
+const waveL = document.getElementById("waveformLogin");
+const voiceHintL = document.getElementById("voiceHintLogin");
+const vozResult = document.getElementById("vozResult");
+const emailVoz = document.getElementById("emailVoz");
+const voicePhraseText = document.getElementById("voicePhraseText");
+const voicePhraseBanner = document.getElementById("voicePhraseBanner");
+
+// Fetch user's voice phrase when email changes
+emailVoz.addEventListener("blur", fetchVozPhrase);
+emailVoz.addEventListener("input", function() {
+  if (this.value.includes("@")) fetchVozPhrase();
+});
+async function fetchVozPhrase() {
+  const em = emailVoz.value.trim();
+  if (!em) { voicePhraseText.innerHTML = 'Ingresa tu correo para ver la frase'; return; }
+  try {
+    const r = await fetch("/auth/voz-phrase?email=" + encodeURIComponent(em));
+    const d = await r.json();
+    if (d.success && d.phrase) {
+      voicePhraseText.innerHTML = 'Di: <strong>"' + escapeHtml(d.phrase) + '"</strong>';
+    } else {
+      voicePhraseText.innerHTML = 'Di tu <strong>frase personal</strong> registrada';
+    }
+  } catch (e) { voicePhraseText.innerHTML = 'Di tu <strong>frase personal</strong> registrada'; }
+}
+function escapeHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+btnGVL.addEventListener("click", async () => {
+  const email = emailVoz.value.trim();
+  if (!email) { statusVL.className = "status-bar error"; statusVL.textContent = "Ingresa tu correo primero"; return; }
+  btnGVL.disabled = true; btnGVL.innerHTML = '<div class="spinner"></div> Accediendo al micrófono...';
+  statusVL.className = "status-bar loading";
+  statusVL.textContent = "Accediendo al micrófono...";
+  vozResult.style.display = "none";
+  voiceTranscriptLogin = "";
+  try {
+    streamVozLogin = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtxLogin = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Start Web Speech API for phrase verification
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      recognitionLogin = new SpeechRec();
+      recognitionLogin.lang = "es-MX";
+      recognitionLogin.continuous = false;
+      recognitionLogin.interimResults = false;
+      recognitionLogin.maxAlternatives = 1;
+      recognitionLogin.onresult = function (e) { voiceTranscriptLogin = e.results[0][0].transcript; };
+      recognitionLogin.onerror = function () { voiceTranscriptLogin = ""; };
+      try { recognitionLogin.start(); } catch (e) { voiceTranscriptLogin = ""; }
+    }
+
+    voiceRecorderLogin = new MediaRecorder(streamVozLogin);
+    voiceChunksLogin = [];
+    voiceRecorderLogin.ondataavailable = (e) => { if (e.data.size > 0) voiceChunksLogin.push(e.data); };
+    voiceRecorderLogin.onstop = async () => {
+      statusVL.textContent = "Procesando voz...";
+      voiceHintL.textContent = "⏳ Procesando...";
+      if (recognitionLogin) { try { recognitionLogin.stop(); } catch (e) {} }
+      const blob = new Blob(voiceChunksLogin, { type: "audio/webm" });
+      const buf = await blob.arrayBuffer();
+      const audioBuf = await audioCtxLogin.decodeAudioData(buf);
+      const pcm = audioBuf.getChannelData(0);
+      const target = 16000, step = Math.max(1, Math.floor(pcm.length / target));
+      const ds = [];
+      for (let i = 0; i < pcm.length && ds.length < target; i += step) ds.push(pcm[i]);
+      while (ds.length < target) ds.push(0);
+      const descriptor = ds.slice(0, target);
+      // draw waveform
+      waveL.style.display = "block";
+      const ctx = waveL.getContext("2d");
+      ctx.clearRect(0, 0, waveL.width, waveL.height);
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2; ctx.beginPath();
+      const st = Math.max(1, Math.floor(descriptor.length / waveL.width));
+      for (let i = 0; i < waveL.width; i++) {
+        const val = descriptor[i * st] || 0, y = waveL.height / 2 + (val * waveL.height * 0.4);
+        i === 0 ? ctx.moveTo(i, y) : ctx.lineTo(i, y);
+      }
+      ctx.stroke();
+      // send to server with transcript
+      statusVL.textContent = "Verificando identidad...";
+      try {
+        const res = await fetch("/auth/login-voz", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, descriptor, transcript: voiceTranscriptLogin })
+        });
+        const data = await res.json();
+        if (data.success) {
+          statusVL.className = "status-bar success";
+          statusVL.textContent = "¡Bienvenido " + data.nombre + "! Redirigiendo...";
+          vozResult.innerHTML = '<div class="bio-result-success"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Voz reconocida — Acceso concedido</span></div>';
+          vozResult.style.display = "block";
+          setTimeout(() => window.location.href = data.redirect, 800);
+        } else if (data.bloqueado) {
+          statusVL.className = "status-bar error";
+          statusVL.textContent = data.message;
+          vozResult.innerHTML = '<div class="bio-result-error"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>' + data.message + '</span></div>';
+          vozResult.style.display = "block";
+          btnGVL.disabled = false; btnGVL.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg> Grabar y verificar';
+        } else {
+          statusVL.className = "status-bar error";
+          let errMsg = data.message || "Voz no reconocida";
+          if (data.scoreFinal) errMsg += " (Score: " + data.scoreFinal.toFixed(3) + ")";
+          statusVL.textContent = errMsg;
+          vozResult.innerHTML = '<div class="bio-result-error"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span>' + errMsg + '</span></div>';
+          vozResult.style.display = "block";
+          btnGVL.disabled = false; btnGVL.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg> Grabar y verificar';
+          btnRVL.style.display = "inline-flex";
+        }
+      } catch (err) {
+        statusVL.className = "status-bar error";
+        statusVL.textContent = "Error de conexión";
+      }
+      if (streamVozLogin) { streamVozLogin.getTracks().forEach(t => t.stop()); streamVozLogin = null; }
+      if (audioCtxLogin) { audioCtxLogin.close(); audioCtxLogin = null; }
+      btnGVL.style.display = "none";
+    };
+    voiceRecorderLogin.start();
+    btnGVL.style.display = "none";
+    voiceVisL.innerHTML = '<div class="voice-recording"><div class="rec-pulse"></div><span>Grabando...</span></div>';
+    voiceHintL.textContent = "🎤 Di la frase exacta";
+    statusVL.className = "status-bar loading";
+    statusVL.textContent = "Grabando... di la frase durante 3 segundos";
+    setTimeout(() => { if (voiceRecorderLogin && voiceRecorderLogin.state === "recording") voiceRecorderLogin.stop(); }, 3500);
+  } catch (err) {
+    statusVL.className = "status-bar error";
+    statusVL.textContent = "Error: " + err.message;
+    btnGVL.disabled = false;
+    btnGVL.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg> Grabar y verificar';
+  }
+});
+
+btnRVL.addEventListener("click", () => {
+  vozResult.style.display = "none";
+  btnRVL.style.display = "none";
+  btnGVL.style.display = "inline-flex";
+  btnGVL.disabled = false;
+  btnGVL.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg> Grabar y verificar';
+  statusVL.className = "status-bar";
+  statusVL.textContent = "";
+  voiceVisL.innerHTML = '<div class="voice-icon-big"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div><p class="voice-hint" id="voiceHintLogin">Presiona grabar y di la frase</p>';
+});
+
+function stopVoiceLogin() {
+  if (voiceRecorderLogin && voiceRecorderLogin.state === "recording") voiceRecorderLogin.stop();
+  if (recognitionLogin) { try { recognitionLogin.stop(); } catch (e) {} recognitionLogin = null; }
+  if (streamVozLogin) { streamVozLogin.getTracks().forEach(t => t.stop()); streamVozLogin = null; }
+  if (audioCtxLogin) { audioCtxLogin.close(); audioCtxLogin = null; }
+  btnGVL.style.display = "inline-flex";
+  btnGVL.disabled = false;
+  btnGVL.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg> Grabar y verificar';
+  btnRVL.style.display = "none";
+  vozResult.style.display = "none";
+  voiceVisL.innerHTML = '<div class="voice-icon-big"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div><p class="voice-hint" id="voiceHintLogin">Presiona grabar y di la frase</p>';
+  waveL.style.display = "none";
+  statusVL.className = "status-bar";
+  statusVL.textContent = "";
+}
+</script>
+
+<style>
+.login-premium { position:relative; max-width:440px; margin:20px auto; }
+.login-glow { position:absolute; top:-80px; left:50%; transform:translateX(-50%); width:300px; height:300px; background:radial-gradient(circle, rgba(220,38,38,0.12) 0%, transparent 70%); pointer-events:none; }
+.login-card { position:relative; background:rgba(17,17,17,0.85); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.06); border-radius:20px; padding:32px 28px; box-shadow:0 30px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04); }
+.login-header { text-align:center; margin-bottom:24px; }
+.login-icon { display:inline-flex; width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg,rgba(220,38,38,0.15),rgba(127,29,29,0.15)); border:1px solid rgba(220,38,38,0.2); align-items:center; justify-content:center; color:var(--accent); margin-bottom:12px; }
+.login-header h2 { margin-bottom:4px; }
+.login-sub { color:var(--text-dim); font-size:13px; margin:0; }
+
+/* TABS */
+.login-tabs { display:flex; gap:6px; margin-bottom:20px; background:rgba(0,0,0,0.3); border-radius:12px; padding:4px; }
+.tab-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:10px 8px; border-radius:10px; border:none; background:transparent; color:var(--text-dim); font-size:13px; font-weight:500; cursor:pointer; transition:all 0.3s ease; font-family:'Inter',sans-serif; white-space:nowrap; }
+.tab-btn:hover { color:var(--text); background:rgba(255,255,255,0.04); }
+.tab-btn.active { background:linear-gradient(135deg,var(--accent),var(--primary)); color:white; box-shadow:0 4px 15px rgba(220,38,38,0.3); }
+.tab-btn svg { flex-shrink:0; }
+
+.tab-btn.active svg { stroke:white; }
+
+/* TAB CONTENT */
+.login-tab-content { display:none; animation:tabFade 0.35s ease; }
+.login-tab-content.active { display:block; }
+@keyframes tabFade { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+.input-g { margin-bottom:10px; }
+.input-g input { width:100%; padding:13px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); background:rgba(0,0,0,0.4); color:white; font-size:14px; outline:none; transition:0.3s; }
+.input-g input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(220,38,38,0.15); }
+.password-box { position:relative; }
+.toggle-pass { position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--accent); font-size:11px; cursor:pointer; font-weight:600; padding:4px 8px; }
+.btn-login { width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:13px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--primary)); color:white; font-weight:600; font-size:14px; cursor:pointer; transition:all 0.3s ease; font-family:'Inter',sans-serif; margin-top:6px; }
+.btn-login:hover { transform:translateY(-1px); box-shadow:0 8px 25px rgba(220,38,38,0.35); }
+.btn-login:disabled { opacity:0.6; cursor:not-allowed; transform:none; box-shadow:none; }
+.btn-login.btn-sec { background:rgba(255,255,255,0.06) !important; color:var(--text) !important; }
+.btn-login.btn-sec:hover { background:rgba(255,255,255,0.1) !important; box-shadow:none !important; }
+.status-bar { margin-top:10px; font-size:12px; text-align:center; min-height:20px; color:var(--text-dim); transition:all 0.3s; }
+.status-bar.loading { color:#facc15; }
+.status-bar.success { color:#22c55e; }
+.status-bar.error { color:#ef4444; }
+
+/* BIOMETRIC LOGIN BOXES */
+.bio-login-box { background:rgba(0,0,0,0.25); border-radius:14px; padding:16px; border:1px solid rgba(255,255,255,0.04); }
+.cam-container { position:relative; border-radius:12px; overflow:hidden; background:#000; margin-bottom:12px; min-height:200px; display:flex; align-items:center; justify-content:center; }
+.cam-container video { width:100%; height:auto; display:none; border-radius:12px; }
+.cam-container canvas { position:absolute; top:0; left:0; width:100%; height:100%; display:none; border-radius:12px; }
+.cam-status { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.7); backdrop-filter:blur(8px); padding:5px 12px; border-radius:20px; font-size:11px; color:#9ca3af; white-space:nowrap; }
+.status-dot { width:8px; height:8px; border-radius:50%; background:#6b7280; }
+.status-dot.green { background:#22c55e; box-shadow:0 0 8px rgba(34,197,94,0.6); animation:pulse 1s infinite; }
+.status-dot.yellow { background:#facc15; box-shadow:0 0 8px rgba(250,204,21,0.6); animation:pulse 1s infinite; }
+.status-dot.red { background:#ef4444; box-shadow:0 0 8px rgba(239,68,68,0.6); }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+
+/* VOICE PHRASE BANNER */
+.voice-phrase-banner { display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:12px;background:rgba(220,38,38,0.08);border-radius:10px;border:1px solid rgba(220,38,38,0.12);font-size:12px;color:var(--text-dim); }
+.voice-phrase-banner svg { color:var(--accent);flex-shrink:0; }
+.voice-phrase-banner strong { color:var(--accent); }
+
+/* VOICE VISUALIZER */
+.voice-visual-container { margin-bottom:12px; }
+.voice-visualizer { border-radius:12px; border:1px dashed rgba(255,255,255,0.08); padding:20px; text-align:center; min-height:80px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(0,0,0,0.3); }
+.voice-icon-big { color:var(--accent); opacity:0.6; margin-bottom:8px; }
+.voice-hint { font-size:12px; color:var(--text-dim); margin:0; }
+.voice-recording { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.rec-pulse { width:40px; height:40px; border-radius:50%; background:rgba(220,38,38,0.3); animation:recPulse 0.8s ease infinite; display:flex; align-items:center; justify-content:center; }
+.rec-pulse::after { content:''; width:16px; height:16px; border-radius:50%; background:var(--accent); }
+@keyframes recPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.3);} }
+.waveform-canvas { width:100%; height:50px; border-radius:8px; display:none; background:rgba(0,0,0,0.3); margin-top:6px; }
+
+.bio-actions-center { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+.bio-result { margin-top:10px; }
+.bio-result-success { display:flex; align-items:center; gap:8px; justify-content:center; padding:10px; background:rgba(34,197,94,0.08); border-radius:10px; border:1px solid rgba(34,197,94,0.15); animation:resultPop 0.4s ease; }
+.bio-result-error { display:flex; align-items:center; gap:8px; justify-content:center; padding:10px; background:rgba(239,68,68,0.08); border-radius:10px; border:1px solid rgba(239,68,68,0.15); animation:resultPop 0.4s ease; font-size:12px; }
+.bio-result-error span { color:#ef4444; }
+.bio-result-success span { color:#22c55e; font-weight:600; font-size:13px; }
+@keyframes resultPop { 0%{transform:scale(0.9);opacity:0;} 100%{transform:scale(1);opacity:1;} }
+
+.login-footer { text-align:center; margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.06); }
+.login-footer p { font-size:13px; color:var(--text-dim); margin:0; }
+.login-footer a { color:var(--accent); text-decoration:none; font-weight:600; }
+.login-footer a:hover { text-decoration:underline; }
+
+/* SPINNER */
+.spinner { display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.6s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.msg-animated { padding:10px 14px; border-radius:10px; margin-bottom:16px; font-size:13px; text-align:center; animation:resultPop 0.4s ease; }
+.msg-animated.success { background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.15); color:#22c55e; }
+.msg-animated.error { background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.15); color:#ef4444; }
+
+@media(max-width:480px){ .login-card{padding:20px 16px;} .tab-btn{font-size:12px;padding:8px 4px;} }
+</style>

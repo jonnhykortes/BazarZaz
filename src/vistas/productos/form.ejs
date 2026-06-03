@@ -1,0 +1,31 @@
+<% var titulo = producto ? 'Editar Producto' : 'Nuevo Producto'; %>
+
+<h2><%= producto ? 'Editar' : 'Nuevo' %> <span>Producto</span></h2>
+
+<div class="wrapper" style="margin-top:10px;">
+  <form action="/admin/productos/save/<%= producto ? producto._id : 'nuevo' %>" method="POST" enctype="multipart/form-data" class="form-producto">
+
+    <% if (locals.mensaje) { %>
+      <div class="<%= mensaje.type %>"><%= mensaje.text %></div>
+    <% } %>
+
+    <input type="text" name="nombre" placeholder="Nombre del producto" value="<%= producto ? producto.nombre : '' %>" required>
+    <input type="number" name="precio" placeholder="Precio" step="0.01" min="0" value="<%= producto ? producto.precio : '' %>" required>
+    <input type="number" name="stock" placeholder="Stock" min="0" value="<%= producto ? producto.stock : '' %>" required>
+    <textarea name="descripcion" placeholder="Descripción del producto" rows="3" required><%= producto ? producto.descripcion : '' %></textarea>
+
+    <label class="file-label">
+      <%= producto && producto.imagen ? 'Cambiar imagen' : 'Seleccionar imagen' %>
+      <input type="file" name="imagen" accept="image/*">
+    </label>
+
+    <% if (producto && producto.imagen) { %>
+      <img src="<%= producto.imagen %>" alt="Preview" class="preview-img">
+    <% } %>
+
+    <div style="display:flex;gap:10px;">
+      <a href="/admin/productos" class="btn-cancel" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:1;">Cancelar</a>
+      <button type="submit" style="flex:2;">Guardar producto</button>
+    </div>
+  </form>
+</div>

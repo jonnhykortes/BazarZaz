@@ -1,0 +1,53 @@
+<% var titulo = 'Admin Usuarios'; %>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;flex-wrap:wrap;gap:12px;">
+  <h2>Gestionar <span>Usuarios</span></h2>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <input type="text" id="searchInput" placeholder="Buscar usuario..." onkeyup="filtrarTabla()" style="padding:8px 14px;border-radius:8px;border:1px solid #333;background:#0f0f0f;color:white;outline:none;width:200px;">
+    <a href="/admin/usuarios/form/nuevo" class="btn-new" style="padding:10px 20px;border-radius:8px;background:linear-gradient(135deg,#dc2626,#7f1d1d);color:white;text-decoration:none;font-weight:bold;">+ Nuevo</a>
+  </div>
+</div>
+
+<% if (locals.mensaje) { %>
+  <div class="<%= mensaje.type %>"><%= mensaje.text %></div>
+<% } %>
+
+<% if (usuarios && usuarios.length > 0) { %>
+  <div class="table-container">
+    <table class="table" id="dataTable">
+      <thead>
+        <tr><th>Nombre</th><th>Email</th><th>Edad</th><th>Rol</th><th>Registro</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        <% usuarios.forEach(function(u) { %>
+          <tr>
+            <td><%= u.nombre %></td>
+            <td><%= u.email %></td>
+            <td><%= u.edad %></td>
+            <td><span class="role <%= u.role %>"><%= u.role %></span></td>
+            <td><%= new Date(u.createdAt).toLocaleDateString() %></td>
+            <td class="acciones">
+              <a href="/admin/usuarios/form/<%= u._id %>" class="edit">Editar</a>
+              <form action="/admin/usuarios/delete/<%= u._id %>" method="POST" style="display:inline;" onsubmit="return confirm('¿Eliminar este usuario?')">
+                <button type="submit" style="background:none;border:none;color:#ef4444;cursor:pointer;font-weight:bold;">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <div class="empty"><p>No hay usuarios registrados</p></div>
+<% } %>
+
+<script>
+function filtrarTabla() {
+  const input = document.getElementById('searchInput').value.toLowerCase();
+  const rows = document.querySelectorAll('#dataTable tbody tr');
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = text.includes(input) ? '' : 'none';
+  });
+}
+</script>

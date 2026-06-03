@@ -1,0 +1,33 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="6" fill="#800020"/>
+        <path d="M6 22L16 6L26 22H6Z" fill="#ff1a1a" opacity="0.7"/>
+        <path d="M11 22L16 12L21 22H11Z" fill="#ffffff"/>
+      </svg>
+      BazarZaZ
+    </a>
+    <button class="nav-toggle" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links">
+      <li><a href="/">Inicio</a></li>
+      <li><a href="/productos">Productos</a></li>
+      <% if (locals.usuario) { %>
+        <li><a href="/carrito">Carrito</a></li>
+        <li><a href="/pedidos/historial">Mis Pedidos</a></li>
+        <li><a href="/pedidos/checkout">Checkout</a></li>
+        <% if (usuario.role === 'admin') { %>
+          <li><a href="/admin" class="nav-admin">Admin</a></li>
+        <% } %>
+        <li class="nav-user"><span><%= usuario.nombre %></span></li>
+        <li><a href="/auth/logout" class="btn btn-sm btn-outline">Salir</a></li>
+      <% } else { %>
+        <li><a href="/carrito">Carrito</a></li>
+        <li><a href="/auth/login">Login</a></li>
+        <li><a href="/auth/register" class="btn btn-sm btn-primary">Registro</a></li>
+      <% } %>
+    </ul>
+  </div>
+</nav>

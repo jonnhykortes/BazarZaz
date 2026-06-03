@@ -1,0 +1,30 @@
+<% var titulo = producto.nombre; %>
+
+<a href="/productos" style="color:#dc2626;text-decoration:none;margin-bottom:20px;display:inline-block;">&larr; Volver a tienda</a>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:20px;">
+  <div style="border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--border);">
+    <img src="<%= producto.imagen %>" alt="<%= producto.nombre %>" style="width:100%;height:auto;display:block;">
+  </div>
+  <div>
+    <h1 style="font-family:'Oswald',sans-serif;font-size:28px;margin-bottom:10px;"><%= producto.nombre %></h1>
+    <p class="precio" style="font-size:28px;">$<%= producto.precio.toFixed(2) %></p>
+    <p style="color:#9ca3af;line-height:1.8;margin:15px 0;"><%= producto.descripcion %></p>
+    <div style="margin:15px 0;">
+      <% if (producto.stock > 0) { %>
+        <span style="color:#22c55e;font-weight:bold;"><%= producto.stock %> en stock</span>
+      <% } else { %>
+        <span style="color:#ef4444;font-weight:bold;">Agotado</span>
+      <% } %>
+    </div>
+    <% if (producto.stock > 0) { %>
+      <form action="/carrito/add/<%= producto._id %>" method="POST" style="display:flex;align-items:flex-end;gap:12px;margin-top:20px;">
+        <div>
+          <label style="display:block;font-size:13px;color:#9ca3af;margin-bottom:4px;">Cantidad</label>
+          <input type="number" name="cantidad" value="1" min="1" max="<%= producto.stock %>" style="width:80px;padding:10px;border-radius:8px;border:1px solid #333;background:#0f0f0f;color:white;text-align:center;">
+        </div>
+        <button type="submit" style="padding:10px 24px;border-radius:8px;background:linear-gradient(135deg,#dc2626,#7f1d1d);border:none;color:white;font-weight:bold;cursor:pointer;">Agregar al carrito</button>
+      </form>
+    <% } %>
+  </div>
+</div>

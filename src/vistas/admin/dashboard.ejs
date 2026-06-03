@@ -1,0 +1,92 @@
+<% var titulo = 'Admin Dashboard'; %>
+
+<div style="margin-bottom:30px;">
+  <h2>Panel de <span>Control</span></h2>
+</div>
+
+<div class="grid-admin">
+  <div class="card-admin">
+    <h3>Usuarios</h3>
+    <p><%= totalUsers %></p>
+    <a href="/admin/usuarios" class="btn">Gestionar</a>
+  </div>
+  <div class="card-admin">
+    <h3>Productos</h3>
+    <p><%= totalProducts %></p>
+    <a href="/admin/productos" class="btn">Gestionar</a>
+  </div>
+  <div class="card-admin">
+    <h3>Pedidos</h3>
+    <p><%= totalOrders %></p>
+    <a href="/admin/pedidos" class="btn">Gestionar</a>
+  </div>
+  <div class="card-admin">
+    <h3>Reportes</h3>
+    <p>PDF / Ventas</p>
+    <a href="/reportes" class="btn">Ver Reportes</a>
+  </div>
+</div>
+
+<div style="margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+  <div class="table-container">
+    <div style="padding:16px;border-bottom:1px solid #262626;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-family:'Oswald',sans-serif;font-size:16px;">Últimos Usuarios</h3>
+      <a href="/admin/usuarios" style="color:#dc2626;text-decoration:none;font-size:13px;">Ver todos</a>
+    </div>
+    <table class="table">
+      <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th></tr></thead>
+      <tbody>
+        <% if (ultimosUsers && ultimosUsers.length > 0) { %>
+          <% ultimosUsers.forEach(function(u) { %>
+            <tr><td><%= u.nombre %></td><td><%= u.email %></td><td><span class="role <%= u.role %>"><%= u.role %></span></td></tr>
+          <% }); %>
+        <% } else { %>
+          <tr><td colspan="3" class="empty-row">Sin usuarios</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-container">
+    <div style="padding:16px;border-bottom:1px solid #262626;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-family:'Oswald',sans-serif;font-size:16px;">Últimos Productos</h3>
+      <a href="/admin/productos" style="color:#dc2626;text-decoration:none;font-size:13px;">Ver todos</a>
+    </div>
+    <table class="table">
+      <thead><tr><th>Nombre</th><th>Precio</th><th>Stock</th></tr></thead>
+      <tbody>
+        <% if (ultimosProducts && ultimosProducts.length > 0) { %>
+          <% ultimosProducts.forEach(function(p) { %>
+            <tr><td><%= p.nombre %></td><td class="precio">$<%= p.precio.toFixed(2) %></td><td><%= p.stock %></td></tr>
+          <% }); %>
+        <% } else { %>
+          <tr><td colspan="3" class="empty-row">Sin productos</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="table-container" style="margin-top:20px;">
+  <div style="padding:16px;border-bottom:1px solid #262626;display:flex;justify-content:space-between;align-items:center;">
+    <h3 style="font-family:'Oswald',sans-serif;font-size:16px;">Últimos Pedidos</h3>
+    <a href="/admin/pedidos" style="color:#dc2626;text-decoration:none;font-size:13px;">Ver todos</a>
+  </div>
+  <table class="table">
+    <thead><tr><th>Cliente</th><th>Total</th><th>Estado</th><th>Fecha</th></tr></thead>
+    <tbody>
+      <% if (ultimosOrders && ultimosOrders.length > 0) { %>
+        <% ultimosOrders.forEach(function(o) { %>
+          <tr>
+            <td><%= o.nombreCliente %></td>
+            <td class="precio">$<%= o.total.toFixed(2) %></td>
+            <td><span class="role <%= o.estado %>"><%= o.estado %></span></td>
+            <td><%= new Date(o.createdAt).toLocaleDateString() %></td>
+          </tr>
+        <% }); %>
+      <% } else { %>
+        <tr><td colspan="4" class="empty-row">Sin pedidos</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
